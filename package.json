@@ -13,6 +13,7 @@
     "lint": "eslint src tests scripts docs/site/site.js",
     "test": "npm run build && npm run docs:build && node --test tests/*.test.mjs",
     "docs:build": "node scripts/build-docs.mjs",
+    "docs:downloads": "node scripts/update-npm-downloads.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm run lint && npm test"
   },

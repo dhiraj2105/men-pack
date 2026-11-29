@@ -4,10 +4,12 @@ The [GitHub Actions workflow](https://github.com/dhiraj2105/men-pack/blob/main/.
 
 ## GitHub Pages documentation site
 
-The static documentation site is built from the Markdown guides, uploaded as a Pages artifact in the `build-docs` job, then deployed in a dependent `deploy-docs` job after successful checks on pushes to `main`:
+The static documentation site is built from the Markdown guides, uploaded as a Pages artifact in the `build-docs` job, then deployed in a dependent `deploy-docs` job after successful checks on pushes to `main`. A daily scheduled run refreshes the homepage's all-time npm download count:
 
 - Website: <https://dhiraj2105.github.io/men-pack/>
-- Local preview: `npm run docs:build`, then serve the generated `site/` directory with any static file server.
+- Local preview: run `npm run docs:build` and `npm run docs:downloads`, then serve the generated `site/` directory with any static file server.
+
+The download total is aggregated from npm-stat's daily package history through the last complete UTC day. It counts npm download events, not unique users, and is refreshed by the scheduled Pages deployment.
 
 For the first deployment, open **Repository Settings → Pages** and set the build and deployment source to **GitHub Actions**. The workflow's `deploy-docs` job uploads only the generated static site. It does not deploy on pull requests or version-tag pushes.
 

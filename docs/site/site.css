@@ -216,6 +216,15 @@ html[data-theme="dark"] .sun-icon { display: block; }
 .tech-list { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 19px; color: var(--ink-soft); font-size: 11px; font-weight: 600; }
 .tech-list i { width: 1px; height: 16px; margin: 0 3px; background: var(--line); }
 
+.downloads-card { display: flex; min-height: 82px; align-items: center; gap: 14px; margin-top: 21px; padding: 13px 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.downloads-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 20px; }
+.downloads-main { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 9px; }
+.downloads-eyebrow { grid-column: 1 / -1; color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.downloads-main strong { font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -.04em; line-height: 1.25; }
+.downloads-caption { color: var(--ink-soft); font-size: 10px; }
+.downloads-meta { display: grid; justify-items: end; gap: 3px; margin-left: auto; color: var(--muted); font-size: 9px; }
+.downloads-meta a { font-size: 10px; font-weight: 700; }
+
 .section-block { padding: 75px 0 11px; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 25px; }
 .section-heading h2 { margin: 12px 0 0; font-family: var(--font-display); font-size: clamp(29px, 3.1vw, 40px); font-weight: 800; letter-spacing: -.055em; line-height: 1.17; }
@@ -328,6 +337,7 @@ html[data-theme="dark"] .icon-blue { background: #24354b; color: #8db9ef; }
   .orbit-one { right: -45px; }
   .orbit-two { right: -14px; }
   .quick-strip { align-items: flex-start; flex-direction: column; gap: 10px; padding: 17px 0; }
+  .downloads-card { margin-top: 16px; }
   .section-block { padding-top: 57px; }
   .steps-grid { grid-template-columns: 1fr; }
   .step-card > p { min-height: 0; }
@@ -363,6 +373,14 @@ html[data-theme="dark"] .icon-blue { background: #24354b; color: #8db9ef; }
   .visual-orbit { display: none; }
   .quick-strip > span { font-size: 8px; }
   .tech-list { gap: 8px 12px; font-size: 10px; }
+  .downloads-card { gap: 10px; padding: 12px; }
+  .downloads-icon { width: 34px; height: 34px; }
+  .downloads-main { grid-template-columns: 1fr; gap: 1px; }
+  .downloads-eyebrow { grid-column: auto; }
+  .downloads-main strong { font-size: 17px; }
+  .downloads-caption { font-size: 9px; }
+  .downloads-meta { font-size: 8px; }
+  .downloads-meta a { font-size: 9px; }
   .section-block { padding-top: 51px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 19px; }
   .section-heading h2 { font-size: 32px; }

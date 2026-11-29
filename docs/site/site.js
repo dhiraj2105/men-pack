@@ -9,6 +9,28 @@ const backdrop = document.querySelector("#mobile-backdrop");
 const scriptUrl = document.querySelector('script[src*="site.js"]')?.src;
 const siteRoot = scriptUrl ? new URL("../", scriptUrl) : new URL("./", document.baseURI);
 
+const downloadCount = document.querySelector("#npm-download-count");
+const downloadUpdated = document.querySelector("#npm-download-updated");
+if (downloadCount) {
+  fetch(new URL("npm-downloads.json", siteRoot))
+    .then((response) => {
+      if (!response.ok) throw new Error(`Could not load npm download analytics (${response.status}).`);
+      return response.json();
+    })
+    .then((stats) => {
+      if (!Number.isSafeInteger(stats.downloads) || stats.downloads < 0 || !stats.end) {
+        throw new Error("npm download analytics response has an invalid shape.");
+      }
+      downloadCount.textContent = stats.downloads.toLocaleString();
+      downloadUpdated.textContent = `Through ${stats.end} UTC`;
+    })
+    .catch((error) => {
+      downloadCount.textContent = "Unavailable";
+      downloadUpdated.textContent = "Stats could not be loaded";
+      console.error(error);
+    });
+}
+
 const setTheme = (theme) => {
   root.dataset.theme = theme;
   root.style.colorScheme = theme;

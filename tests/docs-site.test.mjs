@@ -44,6 +44,8 @@ test("builds a complete responsive documentation website with working local link
   assert.match(home, /https:\/\/www\.npmjs\.com\/package\/men-pack/);
   assert.match(home, /https:\/\/github\.com\/dhiraj2105\/men-pack/);
   assert.ok(home.includes(`> v${packageVersion}</span>`));
+  assert.match(home, /id="npm-download-count"/);
+  assert.match(home, /all-time npm downloads/);
 
   const stylesheet = fs.readFileSync(path.join(site, "assets/site.css"), "utf8");
   assert.match(stylesheet, /max-width: 540px/);
@@ -51,6 +53,7 @@ test("builds a complete responsive documentation website with working local link
   const script = fs.readFileSync(path.join(site, "assets/site.js"), "utf8");
   assert.match(script, /men-pack-theme/);
   assert.match(script, /search-index\.json/);
+  assert.match(script, /npm-downloads\.json/);
 
   const searchIndex = JSON.parse(fs.readFileSync(path.join(site, "search-index.json"), "utf8"));
   assert.ok(searchIndex.length >= 8);
