@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { program } from "commander";
+import { CommanderError, program } from "commander";
 import { execGenerate } from "./commands/generate.js";
 import { execInit } from "./commands/init.js";
 
@@ -11,6 +11,14 @@ const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(
   fs.readFileSync(path.resolve(currentDirectory, "../../package.json"), "utf8"),
 ) as { version: string };
+
+const jsonMode = process.argv.includes("--json");
+
+// Settings must be applied before commands are added so subcommands inherit them.
+program.exitOverride();
+if (jsonMode) {
+  program.configureOutput({ writeErr: () => undefined });
+}
 
 program
   .name("men-pack")
@@ -39,8 +47,13 @@ program
   .action(execGenerate);
 
 program.parseAsync(process.argv).catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  if (process.argv.includes("--json")) {
+  if (error instanceof CommanderError) {
+    process.exitCode = error.exitCode;
+    // Help and version output exit with 0; Commander already printed other errors in text mode.
+    if (error.exitCode === 0 || !jsonMode) return;
+  }
+  const message = error instanceof Error ? error.message.replace(/^error: /, "") : String(error);
+  if (jsonMode) {
     console.error(JSON.stringify({ ok: false, error: message }));
     process.exitCode = 1;
     return;
