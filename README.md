@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Node.js 22 or newer
+- Node.js 22.13 or newer
 - npm
 - Docker Compose (optional; for local MongoDB or PostgreSQL)
 
@@ -68,7 +68,7 @@ Available choices:
 - `--language`: `typescript` or `javascript`
 - `--output-dir`: parent directory for the new project
 - `--yes`: use Express, MongoDB, and TypeScript for unspecified choices (a name is still required)
-- `--dry-run`: preview generated file names without writing files
+- `--dry-run`: preview generated file names without writing files (fails if the target directory already exists)
 
 `men-pack create` is an alias for `men-pack init`. Existing directories are never overwritten.
 
