@@ -77,7 +77,7 @@ The default rate limiter uses in-memory state, which is not shared across replic
 | `npm test` | Run tests with `tsx` | Run tests with Node.js |
 | `npm run lint` | ESLint source and tests | ESLint source and tests |
 
-Generated projects require Node.js 20 or newer. The men-pack CLI itself requires Node.js 22 or newer.
+Generated projects and the men-pack CLI both require Node.js 22.13 or newer. TypeScript projects use TypeScript 6.0, the newest release supported by `typescript-eslint`.
 
 ## Framework notes
 
