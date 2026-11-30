@@ -65,7 +65,7 @@ curl -i \
   http://localhost:3000/api/users
 ```
 
-The create handler returns the submitted body in a `data` field. Express and NestJS return HTTP `201`; Fastify uses its default `200` response for this generated handler.
+The create handler returns HTTP `201` with the submitted body in a `data` field for every framework.
 
 These are persistence-neutral examples: the list handler returns an empty array, and the create handler does not save to MongoDB, PostgreSQL, or SQLite. Connect the handlers to your application's validation and persistence layer before relying on them.
 
@@ -81,7 +81,7 @@ The resource tests cover both the list and create endpoints. TypeScript project 
 ## Safety and compatibility
 
 - The project must contain men-pack stack metadata and the expected registration markers.
-- Resource names that are not lowercase kebab-case are rejected.
-- Existing generated source or test files are not overwritten.
+- Resource names that are not lowercase kebab-case are rejected. In NestJS projects, `app` is also rejected because it would clash with the root `AppModule`.
+- Existing generated source or test files are not overwritten. If registration fails, the files and directories created for the resource are removed.
 - Use a new resource name if files for the requested resource already exist.
 - If you have removed or changed men-pack's registration markers, restore them or register the generated resource manually.
