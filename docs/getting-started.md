@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 22 or newer and npm.
+- Node.js 22.13 or newer and npm.
 - Docker Compose is optional. It is used by the generated MongoDB and PostgreSQL development configurations. SQLite runs locally without Docker.
 
 ## Run the CLI
