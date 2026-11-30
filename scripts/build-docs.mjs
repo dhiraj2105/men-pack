@@ -71,14 +71,17 @@ const renderPage = ({ page, description, content, assetPrefix }) => {
   const canonicalPath = page.source === null ? "" : `docs/${page.route}`;
   const canonical = `https://dhiraj2105.github.io/men-pack/${canonicalPath}`;
   const template = fs.readFileSync(path.join(docsDirectory, "site", "page.html"), "utf8");
-  return template
-    .replaceAll("{{TITLE}}", escapeHtml(page.title))
-    .replaceAll("{{DESCRIPTION}}", escapeHtml(description))
-    .replaceAll("{{VERSION}}", escapeHtml(packageVersion))
-    .replaceAll("{{CANONICAL}}", canonical)
-    .replaceAll("{{ASSET_PREFIX}}", assetPrefix)
-    .replaceAll("{{NAV}}", navMarkup(page, assetPrefix))
-    .replaceAll("{{CONTENT}}", content);
+  const values = {
+    TITLE: escapeHtml(page.title),
+    DESCRIPTION: escapeHtml(description),
+    VERSION: escapeHtml(packageVersion),
+    CANONICAL: canonical,
+    ASSET_PREFIX: assetPrefix,
+    NAV: navMarkup(page, assetPrefix),
+    CONTENT: content,
+  };
+  // A replacer function keeps `$&`-style sequences in page content literal.
+  return template.replace(/\{\{([A-Z_]+)\}\}/g, (placeholder, key) => values[key] ?? placeholder);
 };
 
 fs.rmSync(siteDirectory, { recursive: true, force: true });
