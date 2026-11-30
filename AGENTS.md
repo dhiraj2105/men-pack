@@ -19,7 +19,7 @@ Generated templates live in the TypeScript source. Do not edit `dist/`; it is cl
 
 ## Local checks
 
-Use Node.js 22 or newer:
+Use Node.js 22.13 or newer:
 
 ```sh
 npm ci
