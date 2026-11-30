@@ -1,21 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  databases,
-  frameworks,
-  languages,
+  isDatabase,
+  isFramework,
+  isLanguage,
   type Database,
   type Framework,
   type Language,
 } from "./project.js";
-
-interface Manifest {
-  menPack?: {
-    framework?: unknown;
-    database?: unknown;
-    language?: unknown;
-  };
-}
 
 interface ResourceProject {
   framework: Framework;
@@ -23,12 +15,13 @@ interface ResourceProject {
   language: Language;
 }
 
-const isFramework = (value: unknown): value is Framework =>
-  typeof value === "string" && frameworks.includes(value as Framework);
-const isDatabase = (value: unknown): value is Database =>
-  typeof value === "string" && databases.includes(value as Database);
-const isLanguage = (value: unknown): value is Language =>
-  typeof value === "string" && languages.includes(value as Language);
+const resourceNamePattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+export const isValidResourceName = (name: string): boolean =>
+  resourceNamePattern.test(name);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const getProjectConfig = (directory: string): ResourceProject => {
   const packagePath = path.join(directory, "package.json");
@@ -36,10 +29,15 @@ const getProjectConfig = (directory: string): ResourceProject => {
     throw new Error(`No package.json found in ${directory}. Run this command inside a men-pack project.`);
   }
 
-  const manifest = JSON.parse(fs.readFileSync(packagePath, "utf8")) as Manifest;
-  const config = manifest.menPack;
+  let manifest: unknown;
+  try {
+    manifest = JSON.parse(fs.readFileSync(packagePath, "utf8"));
+  } catch {
+    throw new Error(`${packagePath} is not valid JSON. Fix it before generating a resource.`);
+  }
+  const config = isRecord(manifest) ? manifest.menPack : undefined;
   if (
-    !config ||
+    !isRecord(config) ||
     !isFramework(config.framework) ||
     !isDatabase(config.database) ||
     !isLanguage(config.language)
@@ -56,25 +54,36 @@ const getProjectConfig = (directory: string): ResourceProject => {
   };
 };
 
-const getResourceName = (name: string) => {
-  if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
-    throw new Error("Resource names must be lowercase kebab-case, such as user-profiles.");
+const getResourceName = (name: string, framework: Framework) => {
+  const pascal = name
+    .split("-")
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join("");
+  if (framework === "nestjs" && pascal === "App") {
+    throw new Error(`The resource name "${name}" would clash with the root AppModule. Choose another name.`);
   }
-  return {
-    kebab: name,
-    pascal: name
-      .split("-")
-      .map((part) => part[0].toUpperCase() + part.slice(1))
-      .join(""),
-  };
+  return { kebab: name, pascal };
 };
 
-const replaceMarker = (contents: string, marker: string, insertion: string) => {
+const replaceMarker = (contents: string, marker: string, insertion: string): string => {
   const index = contents.indexOf(marker);
   if (index < 0 || contents.indexOf(marker, index + marker.length) >= 0) {
     throw new Error(`Cannot safely register the resource: expected one "${marker}" marker.`);
   }
   return `${contents.slice(0, index)}${insertion}${contents.slice(index)}`;
+};
+
+/** Returns the directories, deepest first, that writing `targets` would create. */
+const missingDirectories = (targets: string[]): string[] => {
+  const missing = new Set<string>();
+  for (const target of targets) {
+    let directory = path.dirname(target);
+    while (!fs.existsSync(directory)) {
+      missing.add(directory);
+      directory = path.dirname(directory);
+    }
+  }
+  return [...missing].sort((a, b) => b.length - a.length);
 };
 
 const expressResource = (language: Language) =>
@@ -114,22 +123,24 @@ const fastifyResource = (language: Language) =>
 
 export default async function registerResourceRoutes(app: FastifyInstance) {
   app.get("/", async () => ({ data: [] }));
-  app.post("/", async (request) => ({ data: request.body }));
+  app.post("/", async (request, reply) => {
+    reply.code(201);
+    return { data: request.body };
+  });
 }
 `
     : `async function registerResourceRoutes(app) {
   app.get("/", async () => ({ data: [] }));
-  app.post("/", async (request) => ({ data: request.body }));
+  app.post("/", async (request, reply) => {
+    reply.code(201);
+    return { data: request.body };
+  });
 }
 
 module.exports = registerResourceRoutes;
 `;
 
-const nestResource = (name: string, language: Language) => {
-  const pascal = name
-    .split("-")
-    .map((part) => part[0].toUpperCase() + part.slice(1))
-    .join("");
+const nestResource = (name: string, pascal: string, language: Language) => {
   const className = `${pascal}Controller`;
   const moduleName = `${pascal}Module`;
   if (language === "typescript") {
@@ -250,7 +261,7 @@ test("${name} resource supports listing and creating items", async () => {
       url: "${endpoint}",
       payload: { name: "Ada" },
     });
-    assert.equal(created.statusCode, 200);
+    assert.equal(created.statusCode, 201);
     assert.deepEqual(created.json(), { data: { name: "Ada" } });
   } finally {
     await app.close();
@@ -273,7 +284,7 @@ test("${name} resource supports listing and creating items", async () => {
       url: "${endpoint}",
       payload: { name: "Ada" },
     });
-    assert.equal(created.statusCode, 200);
+    assert.equal(created.statusCode, 201);
     assert.deepEqual(created.json(), { data: { name: "Ada" } });
   } finally {
     await app.close();
@@ -335,16 +346,27 @@ test("${name} resource supports listing and creating items", async () => {
 `;
 };
 
-export const createResource = (name: string, directory: string) => {
-  const { kebab, pascal } = getResourceName(name);
+export const createResource = (
+  name: string,
+  directory: string,
+): { files: string[]; endpoint: string } => {
+  if (!isValidResourceName(name)) {
+    throw new Error("Resource names must be lowercase kebab-case, such as user-profiles.");
+  }
   const projectPath = path.resolve(directory);
   const config = getProjectConfig(projectPath);
+  const { kebab, pascal } = getResourceName(name, config.framework);
   const ext = config.language === "typescript" ? "ts" : "js";
   const files: Record<string, string> = {};
   const appFile =
     config.framework === "nestjs"
       ? path.join(projectPath, "src", `app.module.${ext}`)
       : path.join(projectPath, "src", `app.${ext}`);
+  if (!fs.existsSync(appFile)) {
+    throw new Error(
+      `Cannot find ${path.relative(projectPath, appFile)}. Restore it or register the resource manually.`,
+    );
+  }
   const appContents = fs.readFileSync(appFile, "utf8");
   let updatedApp: string;
 
@@ -383,7 +405,7 @@ export const createResource = (name: string, directory: string) => {
       `  await app.register(${pascal}Routes, { prefix: "/api/${kebab}" });\n`,
     );
   } else {
-    const { controller, module } = nestResource(kebab, config.language);
+    const { controller, module } = nestResource(kebab, pascal, config.language);
     const moduleName = `${pascal}Module`;
     files[`src/resources/${kebab}/${kebab}.controller.${ext}`] = controller;
     files[`src/resources/${kebab}/${kebab}.module.${ext}`] = module;
@@ -413,6 +435,7 @@ export const createResource = (name: string, directory: string) => {
     throw new Error(`Resource files already exist: ${existingTarget}`);
   }
 
+  const createdDirectories = missingDirectories(targets);
   const createdFiles: string[] = [];
   try {
     for (const [file, contents] of Object.entries(files)) {
@@ -424,7 +447,10 @@ export const createResource = (name: string, directory: string) => {
     fs.writeFileSync(appFile, updatedApp);
   } catch (error) {
     for (const target of createdFiles) {
-      if (fs.existsSync(target)) fs.unlinkSync(target);
+      fs.rmSync(target, { force: true });
+    }
+    for (const createdDirectory of createdDirectories) {
+      fs.rmSync(createdDirectory, { recursive: true, force: true });
     }
     throw error;
   }
