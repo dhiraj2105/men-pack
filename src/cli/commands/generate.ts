@@ -10,7 +10,7 @@ export interface GenerateCommandOptions {
 export const execGenerate = async (
   requestedName: string | undefined,
   options: GenerateCommandOptions,
-) => {
+): Promise<void> => {
   if (!requestedName && options.json) {
     throw new Error("Provide a resource name when using --json.");
   }
