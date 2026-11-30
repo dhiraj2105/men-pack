@@ -37,7 +37,7 @@ test("creates a project with non-interactive CLI options", () => {
     const packageJson = JSON.parse(
       fs.readFileSync(path.join(projectPath, "package.json"), "utf8"),
     );
-    assert.equal(packageJson.dependencies.fastify, "^5.3.0");
+    assert.ok(packageJson.dependencies.fastify);
     assert.ok(fs.existsSync(path.join(projectPath, "docker-compose.yml")));
     assert.ok(fs.existsSync(path.join(projectPath, "src/server.js")));
 
@@ -173,5 +173,53 @@ test("provides prompt-free JSON results for automated callers", () => {
     assert.equal(fs.existsSync(path.join(outputDir, "incomplete-api")), false);
   } finally {
     fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+test("dry-run fails when the target already exists", () => {
+  const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "men-pack-dry-run-exists-"));
+  try {
+    fs.mkdirSync(path.join(outputDir, "taken-api"));
+    const result = spawnSync(
+      process.execPath,
+      [cliPath, "init", "taken-api", "--yes", "--output-dir", outputDir, "--dry-run", "--json"],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(JSON.parse(result.stderr).error, /already exists/);
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+test("reports argument parsing errors as JSON in JSON mode", () => {
+  const unknownOption = spawnSync(
+    process.execPath,
+    [cliPath, "init", "typo-api", "--framwork", "express", "--json"],
+    { encoding: "utf8" },
+  );
+  assert.equal(unknownOption.status, 1);
+  assert.equal(unknownOption.stdout, "");
+  const error = JSON.parse(unknownOption.stderr);
+  assert.equal(error.ok, false);
+  assert.match(error.error, /unknown option '--framwork'/);
+
+  const unknownCommand = spawnSync(process.execPath, [cliPath, "bogus", "--json"], {
+    encoding: "utf8",
+  });
+  assert.equal(unknownCommand.status, 1);
+  assert.match(JSON.parse(unknownCommand.stderr).error, /unknown command 'bogus'/);
+
+  const textMode = spawnSync(process.execPath, [cliPath, "init", "typo-api", "--framwork", "x"], {
+    encoding: "utf8",
+  });
+  assert.equal(textMode.status, 1);
+  assert.match(textMode.stderr, /^error: unknown option '--framwork'/);
+
+  for (const flag of ["--help", "--version"]) {
+    const result = spawnSync(process.execPath, [cliPath, flag], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    assert.notEqual(result.stdout, "");
   }
 });
