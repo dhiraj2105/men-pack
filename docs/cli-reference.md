@@ -20,7 +20,7 @@ men-pack create [name] [options]
 | `-l, --language <language>` | `typescript` or `javascript` |
 | `-o, --output-dir <directory>` | Parent directory in which to create the project; defaults to the current working directory |
 | `-y, --yes` | Skip prompts and use defaults for unspecified choices: Express, MongoDB, and TypeScript |
-| `--dry-run` | Print generated file names without creating a project |
+| `--dry-run` | Print generated file names without creating a project; fails if the target directory already exists |
 | `--json` | Emit a machine-readable JSON result to stdout; do not prompt |
 | `-h, --help` | Show command help |
 
@@ -51,7 +51,7 @@ men-pack init agent-api -f fastify -d sqlite -l typescript --json
 
 Names must be lowercase, begin with a letter or number, be at most 214 characters, and contain only letters, numbers, dots, underscores, or hyphens. The target directory must not already exist. men-pack fails rather than overwriting an existing project.
 
-With `--json`, provide a project name and all three stack options, or use `--yes` to select defaults. A successful response includes `ok`, the selected stack, the absolute project path, and generated file paths. `--dry-run --json` returns the same metadata and file list without writing anything. Errors return a non-zero status and a JSON object on stderr.
+With `--json`, provide a project name and all three stack options, or use `--yes` to select defaults. A successful response includes `ok`, the selected stack, the absolute project path, and generated file paths. `--dry-run --json` returns the same metadata and file list without writing anything, and reports the same error as a real run if the target already exists. Errors, including unknown commands, unknown options, and missing option values, return a non-zero status and a JSON object on stderr.
 
 See the [CLI result JSON Schema](./schemas/cli-result.schema.json) for the response formats.
 
