@@ -1,4 +1,5 @@
 import inquirer from "inquirer";
+import { isValidResourceName } from "../../resource.js";
 import {
   databases,
   frameworks,
@@ -9,7 +10,7 @@ import {
   type Language,
 } from "../../project.js";
 
-export const askProjectName = async () => {
+export const askProjectName = async (): Promise<string> => {
   const { name } = await inquirer.prompt<{ name: string }>([
     {
       type: "input",
@@ -23,14 +24,14 @@ export const askProjectName = async () => {
   return name;
 };
 
-export const askResourceName = async () => {
+export const askResourceName = async (): Promise<string> => {
   const { name } = await inquirer.prompt<{ name: string }>([
     {
       type: "input",
       name: "name",
       message: "Resource name (lowercase kebab-case):",
       validate: (value: string) =>
-        /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value) ||
+        isValidResourceName(value) ||
         "Use lowercase kebab-case, such as user-profiles.",
     },
   ]);
@@ -40,10 +41,10 @@ export const askResourceName = async () => {
 export const askFramework = async (): Promise<Framework> => {
   const { framework } = await inquirer.prompt<{ framework: Framework }>([
     {
-      type: "list",
+      type: "select",
       name: "framework",
       message: "Choose a framework:",
-      choices: frameworks,
+      choices: [...frameworks],
       default: "express",
     },
   ]);
@@ -53,10 +54,10 @@ export const askFramework = async (): Promise<Framework> => {
 export const askDatabase = async (): Promise<Database> => {
   const { database } = await inquirer.prompt<{ database: Database }>([
     {
-      type: "list",
+      type: "select",
       name: "database",
       message: "Choose a database:",
-      choices: databases,
+      choices: [...databases],
       default: "mongodb",
     },
   ]);
@@ -66,10 +67,10 @@ export const askDatabase = async (): Promise<Database> => {
 export const askLanguage = async (): Promise<Language> => {
   const { language } = await inquirer.prompt<{ language: Language }>([
     {
-      type: "list",
+      type: "select",
       name: "language",
       message: "Choose a language:",
-      choices: languages,
+      choices: [...languages],
       default: "typescript",
     },
   ]);
