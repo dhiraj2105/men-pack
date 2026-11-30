@@ -35,7 +35,7 @@ The `files` array is illustrative, not exhaustive. Treat it as a list of generat
 
 For automation:
 
-1. Use `men-pack init ... --dry-run --json` to inspect the proposed paths first.
+1. Use `men-pack init ... --dry-run --json` to inspect the proposed paths first. It fails if the target directory already exists.
 2. Verify the destination is appropriate for the task. men-pack refuses to overwrite an existing project directory.
 3. Run `men-pack init ... --json` with an explicit project name and stack. Alternatively, pass `--yes` to use Express, MongoDB, and TypeScript defaults.
 4. Parse stdout as JSON and check `ok` and `projectPath`; do not parse human-oriented output.
