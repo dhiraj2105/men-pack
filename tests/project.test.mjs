@@ -12,6 +12,7 @@ import {
   frameworks,
   languages,
   normalizeOptions,
+  planProject,
 } from "../dist/cli/project.js";
 
 const makeOptions = (overrides = {}) => ({
@@ -44,7 +45,8 @@ test("generates valid source syntax and consistent project metadata for every st
             ? /tsx --test test\/\*\.test\.ts/
             : /node --test test\/\*\.test\.js/,
         );
-        assert.equal(packageJson.devDependencies["typescript-eslint"], "^8.73.0");
+        assert.equal(packageJson.engines.node, ">=22.13.0");
+        assert.equal(packageJson.overrides, undefined);
         assert.ok(
           packageJson.dependencies[
             framework === "fastify"
@@ -54,8 +56,10 @@ test("generates valid source syntax and consistent project metadata for every st
                 : "express"
           ],
         );
-        if (framework === "fastify") {
-          assert.equal(packageJson.overrides["fast-json-stringify"], "7.3.9");
+        if (language === "typescript") {
+          const tsconfig = JSON.parse(files["tsconfig.json"]);
+          assert.deepEqual(tsconfig.compilerOptions.types, ["node"]);
+          assert.equal(tsconfig.compilerOptions.moduleResolution, "NodeNext");
         }
 
         for (const [file, contents] of Object.entries(files)) {
@@ -105,6 +109,26 @@ test("rejects unsafe project names and unsupported stack selections", () => {
     () => normalizeOptions(makeOptions({ database: "unknown" })),
     /Unsupported database/,
   );
+  assert.throws(
+    () => normalizeOptions(makeOptions({ language: "unknown" })),
+    /Unsupported language/,
+  );
+});
+
+test("planProject rejects an existing target without writing", () => {
+  const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "men-pack-plan-"));
+  try {
+    const options = makeOptions({ outputDir });
+    const plan = planProject(options);
+    assert.equal(plan.projectPath, path.join(outputDir, "sample-api"));
+    assert.ok(plan.files["package.json"]);
+    assert.equal(fs.existsSync(plan.projectPath), false);
+
+    fs.mkdirSync(plan.projectPath);
+    assert.throws(() => planProject(options), /already exists/);
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
 });
 
 test("creates a project without overwriting an existing target", () => {
