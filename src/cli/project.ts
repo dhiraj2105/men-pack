@@ -1,9 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export type Framework = "express" | "fastify" | "nestjs";
-export type Database = "mongodb" | "postgresql" | "sqlite";
-export type Language = "typescript" | "javascript";
+export const frameworks = ["express", "fastify", "nestjs"] as const;
+export const databases = ["mongodb", "postgresql", "sqlite"] as const;
+export const languages = ["typescript", "javascript"] as const;
+
+export type Framework = (typeof frameworks)[number];
+export type Database = (typeof databases)[number];
+export type Language = (typeof languages)[number];
 
 export interface ProjectOptions {
   name: string;
@@ -13,9 +17,20 @@ export interface ProjectOptions {
   outputDir: string;
 }
 
-export const frameworks: Framework[] = ["express", "fastify", "nestjs"];
-export const databases: Database[] = ["mongodb", "postgresql", "sqlite"];
-export const languages: Language[] = ["typescript", "javascript"];
+export interface ProjectInput {
+  name: string;
+  framework: string;
+  database: string;
+  language: string;
+  outputDir: string;
+}
+
+export const isFramework = (value: unknown): value is Framework =>
+  frameworks.some((framework) => framework === value);
+export const isDatabase = (value: unknown): value is Database =>
+  databases.some((database) => database === value);
+export const isLanguage = (value: unknown): value is Language =>
+  languages.some((language) => language === value);
 
 const isTypeScript = (language: Language) => language === "typescript";
 const extension = (language: Language) => (isTypeScript(language) ? "ts" : "js");
@@ -520,55 +535,54 @@ test("GET /health returns an OK status", async () => {
 
 const packageDependencies = (framework: Framework, database: Database) => {
   const dependencies: Record<string, string> = {
-    dotenv: "^16.4.7",
+    dotenv: "^18.0.10",
   };
   const devDependencies: Record<string, string> = {
-    "@eslint/js": "^9.17.0",
-    "@types/node": "^22.10.2",
-    eslint: "^9.17.0",
-    globals: "^15.13.0",
-    supertest: "^7.0.0",
-    tsx: "^4.19.2",
-    typescript: "^5.7.2",
-    "typescript-eslint": "^8.73.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    eslint: "^10.16.0",
+    globals: "^17.14.0",
+    supertest: "^7.3.2",
+    tsx: "^4.23.15",
+    // typescript-eslint 8 supports TypeScript below 6.1.
+    typescript: "~6.0.3",
+    "typescript-eslint": "^8.74.0",
   };
 
   if (framework === "express") {
-    dependencies.express = "^5.1.0";
-    dependencies.cors = "^2.8.5";
-    dependencies.helmet = "^8.0.0";
-    dependencies["express-rate-limit"] = "^7.5.0";
-    devDependencies["@types/cors"] = "^2.8.17";
-    devDependencies["@types/express"] = "^5.0.0";
-    devDependencies["@types/supertest"] = "^6.0.2";
+    dependencies.express = "^5.3.0";
+    dependencies.cors = "^2.8.6";
+    dependencies.helmet = "^8.3.0";
+    dependencies["express-rate-limit"] = "^8.7.5";
+    devDependencies["@types/cors"] = "^2.8.19";
+    devDependencies["@types/express"] = "^5.0.6";
+    devDependencies["@types/supertest"] = "^7.2.1";
   } else if (framework === "fastify") {
-    dependencies.fastify = "^5.3.0";
-    dependencies["@fastify/cors"] = "^10.0.2";
-    dependencies["@fastify/helmet"] = "^13.0.1";
-    dependencies["@fastify/rate-limit"] = "^10.2.1";
+    dependencies.fastify = "^5.12.8";
+    dependencies["@fastify/cors"] = "^11.4.3";
+    dependencies["@fastify/helmet"] = "^13.2.0";
+    dependencies["@fastify/rate-limit"] = "^11.3.0";
   } else {
-    dependencies["@nestjs/common"] = "^11.0.0";
-    dependencies["@nestjs/core"] = "^11.0.0";
-    dependencies["@nestjs/platform-express"] = "^11.0.0";
+    dependencies["@nestjs/common"] = "^12.6.3";
+    dependencies["@nestjs/core"] = "^12.6.3";
+    dependencies["@nestjs/platform-express"] = "^12.6.3";
     dependencies["reflect-metadata"] = "^0.2.2";
-    dependencies.rxjs = "^7.8.1";
-    dependencies.cors = "^2.8.5";
-    dependencies.helmet = "^8.0.0";
-    dependencies["express-rate-limit"] = "^7.5.0";
-    devDependencies["@nestjs/testing"] = "^11.0.0";
-    devDependencies["@types/cors"] = "^2.8.17";
-    devDependencies["@types/express"] = "^5.0.0";
-    devDependencies["@types/supertest"] = "^6.0.2";
+    dependencies.rxjs = "^7.8.2";
+    dependencies.helmet = "^8.3.0";
+    dependencies["express-rate-limit"] = "^8.7.5";
+    devDependencies["@nestjs/testing"] = "^12.6.3";
+    devDependencies["@types/express"] = "^5.0.6";
+    devDependencies["@types/supertest"] = "^7.2.1";
   }
 
   if (database === "mongodb") {
-    dependencies.mongoose = "^8.9.0";
+    dependencies.mongoose = "^9.13.1";
   } else if (database === "postgresql") {
-    dependencies.pg = "^8.13.1";
-    devDependencies["@types/pg"] = "^8.11.10";
+    dependencies.pg = "^8.23.1";
+    devDependencies["@types/pg"] = "^8.23.1";
   } else {
-    dependencies["better-sqlite3"] = "^11.7.0";
-    devDependencies["@types/better-sqlite3"] = "^7.6.12";
+    dependencies["better-sqlite3"] = "^13.2.0";
+    devDependencies["@types/better-sqlite3"] = "^9.6.0";
   }
 
   return { dependencies, devDependencies };
@@ -604,10 +618,7 @@ const generatedFiles = (options: ProjectOptions): Record<string, string> => {
     name,
     version: "1.0.0",
     private: true,
-    engines: { node: ">=20" },
-    ...(framework === "fastify"
-      ? { overrides: { "fast-json-stringify": "7.3.9" } }
-      : {}),
+    engines: { node: ">=22.13.0" },
     menPack: { framework, database, language },
     scripts,
     dependencies: Object.fromEntries(
@@ -633,9 +644,10 @@ const generatedFiles = (options: ProjectOptions): Record<string, string> => {
     files["tsconfig.json"] = `${JSON.stringify(
       {
         compilerOptions: {
-          target: "ES2022",
-          module: "CommonJS",
-          moduleResolution: "Node",
+          target: "ES2023",
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          types: ["node"],
           rootDir: "./src",
           outDir: "./dist",
           strict: true,
@@ -738,7 +750,7 @@ Backend API starter generated with men-pack.
 - Framework: ${framework}
 - Database: ${database}
 - Language: ${language}
-- Node.js: 20 or newer
+- Node.js: 22.13 or newer
 
 ## Get started
 
@@ -774,7 +786,13 @@ Use \`men-pack generate <resource>\` from this directory to create and register 
 Set \`CORS_ORIGIN\` to a comma-separated allowlist of browser origins. Do not use the development database credentials in production.
 `;
 
-export const validateProjectName = (name: string) => {
+export const isValidProjectName = (name: string): boolean =>
+  name.length <= 214 &&
+  /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9_-])?$/.test(name) &&
+  name !== "." &&
+  name !== "..";
+
+export const validateProjectName = (name: string): void => {
   if (!isValidProjectName(name)) {
     throw new Error(
       "Project names must be lowercase, start with a letter or number, be at most 214 characters, and contain only letters, numbers, dots, underscores, or hyphens.",
@@ -782,23 +800,30 @@ export const validateProjectName = (name: string) => {
   }
 };
 
-export const isValidProjectName = (name: string) =>
-  name.length <= 214 &&
-  /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9_-])?$/.test(name) &&
-  name !== "." &&
-  name !== "..";
+export interface ProjectPlan {
+  projectPath: string;
+  files: Record<string, string>;
+}
 
-export const buildProjectFiles = (options: ProjectOptions) => {
+export const buildProjectFiles = (options: ProjectOptions): Record<string, string> => {
   validateProjectName(options.name);
   return generatedFiles(options);
 };
 
-export const createProject = (options: ProjectOptions) => {
+/** Resolves the target and its files, failing if the target already exists. */
+export const planProject = (options: ProjectOptions): ProjectPlan => {
   const files = buildProjectFiles(options);
   const projectPath = path.resolve(options.outputDir, options.name);
   if (fs.existsSync(projectPath)) {
     throw new Error(`The target path already exists: ${projectPath}`);
   }
+  return { projectPath, files };
+};
+
+export const createProject = (
+  options: ProjectOptions,
+): { projectPath: string; files: string[] } => {
+  const { projectPath, files } = planProject(options);
 
   fs.mkdirSync(options.outputDir, { recursive: true });
   fs.mkdirSync(projectPath);
@@ -816,20 +841,21 @@ export const createProject = (options: ProjectOptions) => {
   return { projectPath, files: Object.keys(files) };
 };
 
-export const formatStack = (options: Pick<ProjectOptions, "framework" | "database" | "language">) =>
-  `${options.framework} + ${options.database} + ${options.language}`;
+export const formatStack = (
+  options: Pick<ProjectOptions, "framework" | "database" | "language">,
+): string => `${options.framework} + ${options.database} + ${options.language}`;
 
-export const normalizeOptions = (options: ProjectOptions): ProjectOptions => {
-  validateProjectName(options.name);
-  if (!frameworks.includes(options.framework)) {
-    throw new Error(`Unsupported framework: ${options.framework}`);
+export const normalizeOptions = (options: ProjectInput): ProjectOptions => {
+  const { name, framework, database, language, outputDir } = options;
+  validateProjectName(name);
+  if (!isFramework(framework)) {
+    throw new Error(`Unsupported framework: ${framework}`);
   }
-  if (!databases.includes(options.database)) {
-    throw new Error(`Unsupported database: ${options.database}`);
+  if (!isDatabase(database)) {
+    throw new Error(`Unsupported database: ${database}`);
   }
-  if (!languages.includes(options.language)) {
-    throw new Error(`Unsupported language: ${options.language}`);
+  if (!isLanguage(language)) {
+    throw new Error(`Unsupported language: ${language}`);
   }
-  return options;
+  return { name, framework, database, language, outputDir };
 };
-
