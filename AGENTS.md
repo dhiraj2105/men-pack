@@ -10,6 +10,7 @@ men-pack is a Node.js CLI that scaffolds backend APIs for Express, Fastify, or N
 - `src/cli/commands/init.ts`: interactive and non-interactive project creation.
 - `src/cli/project.ts`: supported stack definitions and generated project templates.
 - `src/cli/resource.ts`: resource file generation and safe registration in generated projects.
+- `src/cli/docs.ts`: the generated API docs module (`/docs`, `/openapi.json`) and the `docs` command; `src/cli/docs-ui.ts` holds the docs page.
 - `src/cli/commands/helpers/prompts.ts`: interactive prompts.
 - `tests/`: CLI behavior, project generation, and resource registration tests.
 - `docs/`: user, stack, CI, and AI-agent documentation.
