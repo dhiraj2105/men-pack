@@ -15,6 +15,7 @@ test("builds a complete responsive documentation website with working local link
     "docs/cli-reference.html",
     "docs/supported-stacks.html",
     "docs/resource-generation.html",
+    "docs/api-docs.html",
     "docs/ai-agents.html",
     "docs/ci-and-publishing.html",
     "docs/agents.html",
