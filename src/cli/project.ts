@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { apiDocsFormat, apiDocsSource, apiDocsTestSource } from "./docs.js";
 
 export const frameworks = ["express", "fastify", "nestjs"] as const;
 export const databases = ["mongodb", "postgresql", "sqlite"] as const;
@@ -130,6 +131,7 @@ const expressAppSource = (language: Language) =>
 import express from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { mountApiDocs } from "./api-docs";
 
 // men-pack:resource-imports
 export function createApp() {
@@ -139,6 +141,7 @@ export function createApp() {
   app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? false }));
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }));
   app.use(express.json({ limit: "1mb" }));
+  mountApiDocs(app);
 
   // men-pack:resource-routes
   app.get("/health", (_request, response) => {
@@ -152,6 +155,7 @@ export function createApp() {
 const express = require("express");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const { mountApiDocs } = require("./api-docs");
 
 // men-pack:resource-imports
 function createApp() {
@@ -161,6 +165,7 @@ function createApp() {
   app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || false }));
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }));
   app.use(express.json({ limit: "1mb" }));
+  mountApiDocs(app);
 
   // men-pack:resource-routes
   app.get("/health", (_request, response) => {
@@ -179,6 +184,7 @@ const fastifyAppSource = (language: Language) =>
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
+import { registerApiDocs } from "./api-docs";
 
 // men-pack:resource-imports
 export async function createApp() {
@@ -188,6 +194,7 @@ export async function createApp() {
     origin: process.env.CORS_ORIGIN?.split(",") ?? false,
   });
   await app.register(rateLimit, { max: 100, timeWindow: "15 minutes" });
+  registerApiDocs(app);
 
   // men-pack:resource-routes
   app.get("/health", async () => ({ status: "ok" }));
@@ -198,6 +205,7 @@ export async function createApp() {
 const helmet = require("@fastify/helmet");
 const rateLimit = require("@fastify/rate-limit");
 const Fastify = require("fastify");
+const { registerApiDocs } = require("./api-docs");
 
 // men-pack:resource-imports
 async function createApp() {
@@ -207,6 +215,7 @@ async function createApp() {
     origin: process.env.CORS_ORIGIN?.split(",") || false,
   });
   await app.register(rateLimit, { max: 100, timeWindow: "15 minutes" });
+  registerApiDocs(app);
 
   // men-pack:resource-routes
   app.get("/health", async () => ({ status: "ok" }));
@@ -271,6 +280,9 @@ const serverSource = (framework: Framework, language: Language) => {
   const dbImport = ts
     ? 'import { connectDatabase } from "./config/database";\n'
     : 'const { connectDatabase } = require("./config/database");\n';
+  const docsImport = ts
+    ? 'import { mountApiDocs } from "./api-docs";\n'
+    : 'const { mountApiDocs } = require("./api-docs");\n';
   const port = ts ? "Number(process.env.PORT ?? 3000)" : "Number(process.env.PORT || 3000)";
 
   if (framework === "express") {
@@ -383,7 +395,7 @@ import rateLimit from "express-rate-limit";
 const rateLimit = require("express-rate-limit");
 `;
   const appType = ts ? ": INestApplication | undefined" : "";
-  return `${ts ? 'import "dotenv/config";\n' : 'require("dotenv").config();\n'}${nestImport}${dbImport}${security}
+  return `${ts ? 'import "dotenv/config";\n' : 'require("dotenv").config();\n'}${nestImport}${dbImport}${docsImport}${security}
 async function start() {
   const closeDatabase = await connectDatabase();
   let app${appType};
@@ -392,6 +404,7 @@ async function start() {
     app.use(helmet());
     app.enableCors({ origin: process.env.CORS_ORIGIN?.split(",") ?? false });
     app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }));
+    mountApiDocs(app);
     await app.listen(${port});
   } catch (error) {
     try {
@@ -637,7 +650,9 @@ const generatedFiles = (options: ProjectOptions): Record<string, string> => {
     "eslint.config.mjs": eslintConfig(),
     "README.md": projectReadme(name, framework, database, language),
     ...sourceFiles,
+    [`src/api-docs.${ext}`]: apiDocsSource(framework, apiDocsFormat(language)),
     [`test/health.test.${ext}`]: testSource(framework, language),
+    [`test/api-docs.test.${ext}`]: apiDocsTestSource(framework, language),
   };
 
   if (ts) {
@@ -682,6 +697,8 @@ const envExample = (database: Database) => {
   return `PORT=3000
 CORS_ORIGIN=http://localhost:3000
 ${databaseVariable}
+# Interactive API docs at /docs are on unless NODE_ENV=production. Set true or false to override.
+API_DOCS=
 `;
 };
 
@@ -772,6 +789,18 @@ npm run dev
 \`\`\`
 
 The health endpoint is available at [http://localhost:3000/health](http://localhost:3000/health).
+
+## API docs
+
+Interactive API docs are served at [http://localhost:3000/docs](http://localhost:3000/docs), with the OpenAPI 3.1 description at \`/openapi.json\`. They list every registered route automatically, and you can send requests from the page. Describe a route with ${
+  framework === "express"
+    ? "`apiDoc({ summary, body, responses })` from `src/api-docs`"
+    : framework === "fastify"
+      ? "Fastify's route `schema` (`summary`, `tags`, `body`, `querystring`, `params`, `response`)"
+      : "the `@ApiDoc({ summary, body, responses })` decorator from `src/api-docs`"
+} to add summaries and schemas.
+
+The docs are off when \`NODE_ENV=production\`; set \`API_DOCS=true\` or \`API_DOCS=false\` to override.
 
 ## Scripts
 
