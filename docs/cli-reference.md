@@ -83,6 +83,24 @@ men-pack genbp billing-events --directory ./services/billing-api
 
 The command reads framework and language metadata from the generated project's `package.json`, creates endpoint files and tests, then registers them with the app. It refuses to generate a resource if its output files already exist or if the project does not have the expected men-pack metadata and registration markers.
 
+## `docs`
+
+Add live, interactive API docs (`/docs` and `/openapi.json`) to an existing project:
+
+```sh
+men-pack docs [options]
+```
+
+| Option | Meaning |
+| --- | --- |
+| `-C, --directory <directory>` | Project directory; defaults to the current working directory |
+| `--json` | Emit a machine-readable JSON result to stdout |
+| `-h, --help` | Show command help |
+
+The command works in Express, Fastify, and NestJS (Express platform) projects, whether or not men-pack created them. It detects the framework from `package.json`, the language from `tsconfig.json`, and the module format from `"type"`, then writes `src/api-docs.ts` or `.js` (or `api-docs.js` when there is no `src/` directory). In projects created by men-pack it also adds `test/api-docs.test` and registers the docs in the app. Otherwise it prints the import and the call to add. Projects created by `men-pack init` 3.2.0 or later already include the docs.
+
+It never overwrites existing files. The JSON result includes `framework`, `language`, `files`, `registered`, and `nextSteps`. See [Interactive API docs](./api-docs.md).
+
 ## General commands
 
 ```sh
@@ -90,6 +108,7 @@ men-pack --help
 men-pack --version
 men-pack init --help
 men-pack generate --help
+men-pack docs --help
 ```
 
 CLI errors are written to stderr and return a non-zero exit status.
