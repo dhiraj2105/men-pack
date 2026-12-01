@@ -14,6 +14,7 @@ const pages = [
   { source: "cli-reference.md", route: "cli-reference.html", title: "CLI reference", section: "Learn" },
   { source: "supported-stacks.md", route: "supported-stacks.html", title: "Supported stacks", section: "Build" },
   { source: "resource-generation.md", route: "resource-generation.html", title: "Resource generation", section: "Build" },
+  { source: "api-docs.md", route: "api-docs.html", title: "Interactive API docs", section: "Build" },
   { source: "ai-agents.md", route: "ai-agents.html", title: "AI & automation", section: "Build" },
   { source: "ci-and-publishing.md", route: "ci-and-publishing.html", title: "CI & publishing", section: "Ship" },
   { source: "../AGENTS.md", route: "agents.html", title: "Contributor guide", section: "Ship" },
