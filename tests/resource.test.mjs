@@ -134,3 +134,26 @@ test("generated Fastify create handlers return 201", () => {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }
 });
+
+test("registers resources at the marker's indentation", () => {
+  const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "men-pack-resource-indent-"));
+  try {
+    const { projectPath } = createProject({
+      name: "indent-api",
+      framework: "express",
+      database: "sqlite",
+      language: "typescript",
+      outputDir,
+    });
+    createResource("orders", projectPath);
+    createResource("users", projectPath);
+    const app = fs.readFileSync(path.join(projectPath, "src/app.ts"), "utf8");
+    assert.match(
+      app,
+      /\n {2}app\.use\("\/api\/orders", OrdersRoutes\);\n {2}app\.use\("\/api\/users", UsersRoutes\);\n {2}\/\/ men-pack:resource-routes\n/,
+    );
+    assert.match(app, /\nimport UsersRoutes from "\.\/resources\/users\.routes";\n\/\/ men-pack:resource-imports\n/);
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
