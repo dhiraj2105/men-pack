@@ -27,6 +27,8 @@ men-pack reads the project's framework and language metadata from `package.json`
 
 Every resource gets a test file at `test/<resource>.test.js` or `.ts`.
 
+In projects with [interactive API docs](./api-docs.md) (`src/api-docs.ts` or `.js`), the generated routes also carry a summary, tag, request body schema, and response schemas, so they appear fully described at `/docs`. Express routes use `apiDoc()`, Fastify routes use their native `schema` (which also validates the request body as a JSON object), and NestJS handlers use `@ApiDoc()`.
+
 ## Example endpoints
 
 For:
