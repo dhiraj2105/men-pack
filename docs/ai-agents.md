@@ -51,7 +51,9 @@ npx men-pack generate user-profiles \
 
 Its JSON response includes `ok`, `endpoint`, `projectPath`, and generated file paths. `--json` never prompts. For `init`, supply a project name and all stack choices, or add `--yes`. For `generate`, supply the resource name. Failures return a non-zero process status and a JSON error object on stderr.
 
-The [CLI result JSON Schema](./schemas/cli-result.schema.json) describes successful `init` and `generate` results and JSON-mode errors.
+`men-pack docs --json` adds [interactive API docs](./api-docs.md) to an Express, Fastify, or NestJS project. Check `registered`: when it is `false`, men-pack did not edit the app, and `nextSteps` lists the two lines to add.
+
+The [CLI result JSON Schema](./schemas/cli-result.schema.json) describes successful `init`, `generate`, and `docs` results and JSON-mode errors.
 
 ## Safe automation practices
 
