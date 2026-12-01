@@ -16,11 +16,13 @@ Express and Fastify projects start with:
 
 ```text
 src/
+  api-docs.ts            # Interactive API docs at /docs and /openapi.json
   app.ts                 # Framework app and health endpoint
   config/
     database.ts          # Database connection and startup check
   server.ts              # Startup and graceful shutdown
 test/
+  api-docs.test.ts
   health.test.ts
 ```
 
@@ -28,12 +30,14 @@ NestJS projects use the Nest module/controller structure:
 
 ```text
 src/
+  api-docs.ts
   app.controller.ts
   app.module.ts
   config/
     database.ts
   server.ts
 test/
+  api-docs.test.ts
   health.test.ts
 ```
 
@@ -52,8 +56,9 @@ The generated `.env.example` contains:
 | `MONGODB_URI` | MongoDB connection string; defaults to `mongodb://127.0.0.1:27017/men_pack` |
 | `DATABASE_URL` | PostgreSQL connection string; defaults to `postgresql://men_pack:dev-only-change-me@localhost:5432/men_pack` |
 | `SQLITE_PATH` | SQLite file path; defaults to `./data/app.sqlite` |
+| `API_DOCS` | `true` or `false` to force the interactive API docs on or off; empty means on unless `NODE_ENV=production` |
 
-Only the selected database variable is included. Copy `.env.example` to `.env` before starting the API. The generated server loads `.env`, connects to the configured database, checks the connection, and then starts listening.
+Only the selected database variable is included. See [Interactive API docs](./api-docs.md) for `/docs`. Copy `.env.example` to `.env` before starting the API. The generated server loads `.env`, connects to the configured database, checks the connection, and then starts listening.
 
 Local defaults are intended for development. MongoDB Compose is unauthenticated, and PostgreSQL Compose includes a development password. Do not expose these services publicly or reuse these credentials in production.
 
