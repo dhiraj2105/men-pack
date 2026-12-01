@@ -15,6 +15,7 @@
 - [CLI reference](./docs/cli-reference.md)
 - [Supported stacks and generated projects](./docs/supported-stacks.md)
 - [Resource generation](./docs/resource-generation.md)
+- [Interactive API docs](./docs/api-docs.md)
 - [AI agent and RAG usage](./docs/ai-agents.md)
 - [CI and npm publishing](./docs/ci-and-publishing.md)
 - [LLM/RAG documentation index](./llms.txt)
@@ -80,11 +81,22 @@ men-pack generate user-profiles
 
 `men-pack genbp` remains available as an alias. Resource names use lowercase kebab-case. Generated routes include `GET` and `POST` examples plus tests; the handlers are persistence-neutral starter code that you can connect to your database.
 
+## Interactive API docs
+
+Every generated API serves interactive docs at `/docs`. Like FastAPI's, they list your routes automatically, and you can send requests from the page. Add them to an existing Express, Fastify, or NestJS project, including one not created by men-pack:
+
+```sh
+men-pack docs
+```
+
+See [Interactive API docs](./docs/api-docs.md).
+
 ## Generated project
 
 Generated APIs include:
 
 - A `/health` endpoint and an HTTP-level test for it
+- Live, interactive API docs at `/docs` and an OpenAPI 3.1 description at `/openapi.json`, built from your routes with no extra dependencies
 - Resource generation with registered `GET`/`POST` routes and focused tests
 - Security headers, CORS configuration, request rate limiting, and a JSON body-size limit where supported
 - Startup database connectivity checks and graceful shutdown handling
