@@ -36,6 +36,9 @@ test("generates valid source syntax and consistent project metadata for every st
         assert.ok(files[`src/server${extension}`]);
         assert.ok(files[`src/config/database${extension}`]);
         assert.ok(files[`test/health.test${extension}`]);
+        assert.ok(files[`src/api-docs${extension}`]);
+        assert.ok(files[`test/api-docs.test${extension}`]);
+        assert.match(files[".env.example"], /^API_DOCS=$/m);
         assert.equal(Boolean(files["docker-compose.yml"]), database !== "sqlite");
         const packageJson = JSON.parse(files["package.json"]);
         assert.equal(packageJson.name, "sample-api");
