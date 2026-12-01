@@ -70,7 +70,10 @@ const replaceMarker = (contents: string, marker: string, insertion: string): str
   if (index < 0 || contents.indexOf(marker, index + marker.length) >= 0) {
     throw new Error(`Cannot safely register the resource: expected one "${marker}" marker.`);
   }
-  return `${contents.slice(0, index)}${insertion}${contents.slice(index)}`;
+  // A marker on its own line gets the insertion above that line, keeping both indented.
+  const lineStart = contents.lastIndexOf("\n", index - 1) + 1;
+  const at = contents.slice(lineStart, index).trim() === "" ? lineStart : index;
+  return `${contents.slice(0, at)}${insertion}${contents.slice(at)}`;
 };
 
 /** Returns the directories, deepest first, that writing `targets` would create. */
@@ -86,75 +89,123 @@ const missingDirectories = (targets: string[]): string[] => {
   return [...missing].sort((a, b) => b.length - a.length);
 };
 
-const expressResource = (language: Language) =>
-  language === "typescript"
-    ? `import { Router } from "express";
-
-const router = Router();
-
-router.get("/", (_request, response) => {
-  response.status(200).json({ data: [] });
-});
-
-router.post("/", (request, response) => {
-  response.status(201).json({ data: request.body });
-});
-
-export default router;
-`
-    : `const { Router } = require("express");
-
-const router = Router();
-
-router.get("/", (_request, response) => {
-  response.status(200).json({ data: [] });
-});
-
-router.post("/", (request, response) => {
-  response.status(201).json({ data: request.body });
-});
-
-module.exports = router;
-`;
-
-const fastifyResource = (language: Language) =>
-  language === "typescript"
-    ? `import type { FastifyInstance } from "fastify";
-
-export default async function registerResourceRoutes(app: FastifyInstance) {
-  app.get("/", async () => ({ data: [] }));
-  app.post("/", async (request, reply) => {
-    reply.code(201);
-    return { data: request.body };
-  });
-}
-`
-    : `async function registerResourceRoutes(app) {
-  app.get("/", async () => ({ data: [] }));
-  app.post("/", async (request, reply) => {
-    reply.code(201);
-    return { data: request.body };
-  });
+interface RouteDoc {
+  summary: string;
+  status: 200 | 201;
+  description: string;
+  responseSchema: string;
+  hasBody: boolean;
 }
 
-module.exports = registerResourceRoutes;
-`;
+const itemSchema =
+  'const item = { type: "object", additionalProperties: true, examples: [{ name: "Ada" }] };\n\n';
 
-const nestResource = (name: string, pascal: string, language: Language) => {
+const listDoc = (name: string): RouteDoc => ({
+  summary: `List ${name}`,
+  status: 200,
+  description: "OK",
+  responseSchema: '{ type: "object", properties: { data: { type: "array", items: item } } }',
+  hasBody: false,
+});
+
+const createDoc = (name: string): RouteDoc => ({
+  summary: `Create an item in ${name}`,
+  status: 201,
+  description: "Created",
+  responseSchema: '{ type: "object", properties: { data: item } }',
+  hasBody: true,
+});
+
+/** Argument for apiDoc() / @ApiDoc(), indented for a call nested one level deep. */
+const apiDocLiteral = (name: string, doc: RouteDoc, indent: string): string =>
+  [
+    "{",
+    `  summary: "${doc.summary}",`,
+    `  tags: ["${name}"],`,
+    ...(doc.hasBody ? ["  body: item,"] : []),
+    `  responses: { ${doc.status}: { description: "${doc.description}", schema: ${doc.responseSchema} } },`,
+    "}",
+  ].join(`\n${indent}`);
+
+/** Fastify route options with a native schema, indented for a call inside a plugin. */
+const fastifyOptionsLiteral = (name: string, doc: RouteDoc): string =>
+  [
+    "{",
+    "  schema: {",
+    `    summary: "${doc.summary}",`,
+    `    tags: ["${name}"],`,
+    ...(doc.hasBody ? ["    body: item,"] : []),
+    `    response: { ${doc.status}: ${doc.responseSchema} },`,
+    "  },",
+    "}",
+  ].join("\n    ");
+
+const expressResource = (name: string, language: Language, documented: boolean): string => {
+  const ts = language === "typescript";
+  const imports = ts
+    ? `import { Router } from "express";\n${documented ? 'import { apiDoc } from "../api-docs";\n' : ""}`
+    : `const { Router } = require("express");\n${documented ? 'const { apiDoc } = require("../api-docs");\n' : ""}`;
+  const route = (method: string, doc: RouteDoc, handler: string): string =>
+    documented
+      ? `router.${method}(\n  "/",\n  apiDoc(${apiDocLiteral(name, doc, "  ")}),\n  ${handler.replaceAll("\n", "\n  ")},\n);`
+      : `router.${method}("/", ${handler});`;
+  return `${imports}
+${documented ? itemSchema : ""}const router = Router();
+
+${route("get", listDoc(name), `(_request, response) => {
+  response.status(200).json({ data: [] });
+}`)}
+
+${route("post", createDoc(name), `(request, response) => {
+  response.status(201).json({ data: request.body });
+}`)}
+
+${ts ? "export default router;" : "module.exports = router;"}
+`;
+};
+
+const fastifyResource = (name: string, language: Language, documented: boolean): string => {
+  const ts = language === "typescript";
+  const route = (method: string, doc: RouteDoc, handler: string): string =>
+    documented
+      ? `  app.${method}(\n    "/",\n    ${fastifyOptionsLiteral(name, doc)},\n    ${handler.replaceAll("\n", "\n    ")},\n  );`
+      : `  app.${method}("/", ${handler.replaceAll("\n", "\n  ")});`;
+  return `${ts ? 'import type { FastifyInstance } from "fastify";\n\n' : ""}${documented ? itemSchema : ""}${
+    ts
+      ? "export default async function registerResourceRoutes(app: FastifyInstance) {"
+      : "async function registerResourceRoutes(app) {"
+  }
+${route("get", listDoc(name), "async () => ({ data: [] })")}
+${route("post", createDoc(name), `async (request, reply) => {
+  reply.code(201);
+  return { data: request.body };
+}`)}
+}
+${ts ? "" : "\nmodule.exports = registerResourceRoutes;\n"}`;
+};
+
+const nestResource = (
+  name: string,
+  pascal: string,
+  language: Language,
+  documented: boolean,
+): { controller: string; module: string } => {
   const className = `${pascal}Controller`;
   const moduleName = `${pascal}Module`;
   if (language === "typescript") {
+    const decorator = (doc: RouteDoc): string =>
+      documented ? `\n  @ApiDoc(${apiDocLiteral(name, doc, "  ")})` : "";
     return {
       controller: `import { Body, Controller, Get, Post } from "@nestjs/common";
-
+${documented ? 'import { ApiDoc } from "../../api-docs";\n\n' + itemSchema.trimEnd() + "\n" : ""}
 @Controller("api/${name}")
 export class ${className} {
-  @Get()
+  @Get()${decorator(listDoc(name))}
   list() {
     return { data: [] };
   }
 
-  @Post()
+  @Post()${decorator(createDoc(name))}
   create(@Body() payload: unknown) {
     return { data: payload };
   }
@@ -169,9 +220,15 @@ export class ${moduleName} {}
     };
   }
 
+  const descriptor = (method: string): string =>
+    `Object.getOwnPropertyDescriptor(${className}.prototype, "${method}")`;
+  const apply = (method: string, doc: RouteDoc): string =>
+    documented
+      ? `ApiDoc(${apiDocLiteral(name, doc, "")})(${className}.prototype, "${method}", ${descriptor(method)});\n`
+      : "";
   return {
     controller: `const { Body, Controller, Get, Post } = require("@nestjs/common");
-
+${documented ? 'const { ApiDoc } = require("../../api-docs");\n\n' + itemSchema.trimEnd() + "\n" : ""}
 class ${className} {
   list() {
     return { data: [] };
@@ -182,9 +239,9 @@ class ${className} {
   }
 }
 
-Get()(${className}.prototype, "list", Object.getOwnPropertyDescriptor(${className}.prototype, "list"));
-Post()(${className}.prototype, "create", Object.getOwnPropertyDescriptor(${className}.prototype, "create"));
-Body()(${className}.prototype, "create", 0);
+Get()(${className}.prototype, "list", ${descriptor("list")});
+${apply("list", listDoc(name))}Post()(${className}.prototype, "create", ${descriptor("create")});
+${apply("create", createDoc(name))}Body()(${className}.prototype, "create", 0);
 Controller("api/${name}")(${className});
 
 module.exports = { ${className} };
@@ -357,6 +414,8 @@ export const createResource = (
   const config = getProjectConfig(projectPath);
   const { kebab, pascal } = getResourceName(name, config.framework);
   const ext = config.language === "typescript" ? "ts" : "js";
+  // Projects with the API docs module get route summaries and schemas.
+  const documented = fs.existsSync(path.join(projectPath, "src", `api-docs.${ext}`));
   const files: Record<string, string> = {};
   const appFile =
     config.framework === "nestjs"
@@ -372,7 +431,7 @@ export const createResource = (
 
   if (config.framework === "express") {
     const resourcePath = `src/resources/${kebab}.routes.${ext}`;
-    files[resourcePath] = expressResource(config.language);
+    files[resourcePath] = expressResource(kebab, config.language, documented);
     files[`test/${kebab}.test.${ext}`] = resourceTest(
       kebab,
       config.framework,
@@ -389,7 +448,7 @@ export const createResource = (
     );
   } else if (config.framework === "fastify") {
     const resourcePath = `src/resources/${kebab}.routes.${ext}`;
-    files[resourcePath] = fastifyResource(config.language);
+    files[resourcePath] = fastifyResource(kebab, config.language, documented);
     files[`test/${kebab}.test.${ext}`] = resourceTest(
       kebab,
       config.framework,
@@ -405,7 +464,7 @@ export const createResource = (
       `  await app.register(${pascal}Routes, { prefix: "/api/${kebab}" });\n`,
     );
   } else {
-    const { controller, module } = nestResource(kebab, pascal, config.language);
+    const { controller, module } = nestResource(kebab, pascal, config.language, documented);
     const moduleName = `${pascal}Module`;
     files[`src/resources/${kebab}/${kebab}.controller.${ext}`] = controller;
     files[`src/resources/${kebab}/${kebab}.module.${ext}`] = module;
