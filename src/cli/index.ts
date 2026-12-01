@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CommanderError, program } from "commander";
+import { execDocs } from "./commands/docs.js";
 import { execGenerate } from "./commands/generate.js";
 import { execInit } from "./commands/init.js";
 
@@ -45,6 +46,13 @@ program
   .option("-C, --directory <directory>", "men-pack project directory")
   .option("--json", "write a machine-readable JSON result to stdout")
   .action(execGenerate);
+
+program
+  .command("docs")
+  .description("Add live, interactive API docs (/docs and /openapi.json) to an Express, Fastify, or NestJS project")
+  .option("-C, --directory <directory>", "project directory")
+  .option("--json", "write a machine-readable JSON result to stdout")
+  .action(execDocs);
 
 program.parseAsync(process.argv).catch((error: unknown) => {
   if (error instanceof CommanderError) {
