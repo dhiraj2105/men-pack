@@ -39,7 +39,7 @@ men-pack generate users
 
 The generated endpoints are:
 
-```text
+```text title="Endpoints"
 GET  /api/users
 POST /api/users
 ```
@@ -52,7 +52,7 @@ curl -i http://localhost:3000/api/users
 
 Example response:
 
-```json
+```json output
 {
   "data": []
 }
