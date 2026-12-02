@@ -14,7 +14,7 @@ Select one option from each category with the interactive wizard, or pass `--fra
 
 Express and Fastify projects start with:
 
-```text
+```text title="Project layout"
 src/
   api-docs.ts            # Interactive API docs at /docs and /openapi.json
   app.ts                 # Framework app and health endpoint
@@ -28,7 +28,7 @@ test/
 
 NestJS projects use the Nest module/controller structure:
 
-```text
+```text title="Project layout"
 src/
   api-docs.ts
   app.controller.ts
