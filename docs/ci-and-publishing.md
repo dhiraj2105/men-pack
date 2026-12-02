@@ -50,7 +50,7 @@ git push origin main --follow-tags
 For an explicit version, `npm version` updates the package manifest and lockfile and creates the matching commit and tag:
 
 ```sh
-npm version 3.2.1
+npm version 3.2.2
 git push origin main --follow-tags
 ```
 
@@ -69,13 +69,13 @@ Use **Actions → Build, Test, and Publish men-pack → Run workflow** to run ve
 If you created a release tag locally but have not pushed it, push that tag to trigger verification and publishing:
 
 ```sh
-git push origin v3.2.1
+git push origin v3.2.2
 ```
 
 If the tag is already on GitHub but no tag workflow ran, you can manually dispatch the workflow against that tag:
 
 ```sh
-gh workflow run ci.yml --repo dhiraj2105/men-pack --ref v3.2.1
+gh workflow run ci.yml --repo dhiraj2105/men-pack --ref v3.2.2
 ```
 
 Only trigger publishing when the tagged package version is not already published on npm.
