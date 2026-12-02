@@ -62,3 +62,34 @@ test("builds a complete responsive documentation website with working local link
   assert.ok(fs.existsSync(path.join(site, "sitemap.xml")));
   assert.ok(fs.existsSync(path.join(site, "robots.txt")));
 });
+
+test("home page explains the product and offers a live stack picker", () => {
+  const home = fs.readFileSync(path.join(site, "index.html"), "utf8");
+  assert.match(home, /<h1>Start your Node\.js API/);
+  assert.match(home, /data-copy="npx men-pack init my-api"/);
+  for (const value of ["express", "fastify", "nestjs", "mongodb", "postgresql", "sqlite", "typescript", "javascript"]) {
+    assert.match(home, new RegExp(`<input type="radio" name="[a-z]+" value="${value}"`));
+  }
+  assert.match(home, /id="picker-command"/);
+  assert.match(home, /API docs that keep up with your code/);
+  assert.doesNotMatch(home, /class="sidebar"[^>]*>\s*<nav class="side-nav">\s*<\/nav>/);
+});
+
+test("doc pages render labeled, copyable code blocks, tables and navigation", () => {
+  const page = fs.readFileSync(path.join(site, "docs/getting-started.html"), "utf8");
+  assert.match(page, /<h1 class="page-title">Getting started<\/h1>/);
+  assert.match(page, /<figcaption><span>Terminal<\/span><button class="copy-button" type="button" data-copy-code/);
+  assert.match(page, /<figure class="code-block code-output">\s*<figcaption><span>Output<\/span>/);
+  assert.match(page, /<span class="line line-command">npx men-pack init my-api<\/span>/);
+  assert.match(page, /<nav class="toc" aria-label="On this page">/);
+  assert.match(page, /<h2 id="requirements"><a class="heading-anchor" href="#requirements"/);
+  assert.match(page, /class="pager-link pager-next" href="\.\/cli-reference\.html"/);
+
+  const reference = fs.readFileSync(path.join(site, "docs/cli-reference.html"), "utf8");
+  assert.match(reference, /<div class="table-wrap"><table>/);
+  assert.match(reference, /<span class="line line-continued">[^\n]*--framework<\/span> nestjs/);
+  assert.doesNotMatch(reference, /<pre><code class="language-/, "every fence goes through the code block renderer");
+
+  const stacks = fs.readFileSync(path.join(site, "docs/supported-stacks.html"), "utf8");
+  assert.match(stacks, /<figcaption><span>Project layout<\/span>/);
+});
