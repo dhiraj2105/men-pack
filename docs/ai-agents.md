@@ -17,7 +17,7 @@ npx men-pack init agent-api \
 
 Success is one JSON object on stdout. Example shape:
 
-```json
+```json output
 {
   "ok": true,
   "command": "init",
