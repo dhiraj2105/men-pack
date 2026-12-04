@@ -65,7 +65,11 @@ test("builds a complete responsive documentation website with working local link
 
 test("home page explains the product and offers a live stack picker", () => {
   const home = fs.readFileSync(path.join(site, "index.html"), "utf8");
-  assert.match(home, /<h1>Start your Node\.js API/);
+  assert.match(home, /<h1 id="hero-title">Start your Node\.js API with the setup already done\.<\/h1>/);
+  assert.match(home, /Try it: responses are simulated/, "the /docs preview says its responses are simulated");
+  assert.equal(home.match(/role="tab" /g).length, 3);
+  assert.equal(home.match(/role="tabpanel"[^>]* hidden>/g).length, 2, "only the first tab panel starts visible");
+  assert.equal(home.match(/<details>/g).length, 6, "the FAQ has six questions");
   assert.match(home, /data-copy="npx men-pack init my-api"/);
   for (const value of ["express", "fastify", "nestjs", "mongodb", "postgresql", "sqlite", "typescript", "javascript"]) {
     assert.match(home, new RegExp(`<input type="radio" name="[a-z]+" value="${value}"`));
@@ -84,6 +88,8 @@ test("doc pages render labeled, copyable code blocks, tables and navigation", ()
   assert.match(page, /<nav class="toc" aria-label="On this page">/);
   assert.match(page, /<h2 id="requirements"><a class="heading-anchor" href="#requirements"/);
   assert.match(page, /class="pager-link pager-next" href="\.\/cli-reference\.html"/);
+  assert.match(page, /<details class="toc-mobile"><summary>On this page<\/summary>/);
+  assert.match(page, /href="https:\/\/github\.com\/dhiraj2105\/men-pack\/edit\/main\/docs\/getting-started\.md"/);
 
   const reference = fs.readFileSync(path.join(site, "docs/cli-reference.html"), "utf8");
   assert.match(reference, /<div class="table-wrap"><table>/);
