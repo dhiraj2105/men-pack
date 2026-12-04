@@ -1,17 +1,27 @@
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <div class="hero-copy">
-    <h1>Start your Node.js API with the setup already done.</h1>
-    <p class="lead">men-pack is a command-line tool that creates a backend in Express, Fastify or NestJS, connected to MongoDB, PostgreSQL or SQLite. Security defaults, tests, Docker and live API docs come wired in, so the first code you write is your own.</p>
-    <div class="command-box" data-copy-text="npx men-pack init my-api">
+    <a class="announce" href="./docs/api-docs.html"><span>New</span> Live API docs for any Express, Fastify or NestJS app</a>
+    <h1 id="hero-title">Start your Node.js API with the setup already done.</h1>
+    <p class="lead">men-pack is a free command-line tool. Run one command, choose your framework and database, and get a working API with security defaults, tests and live documentation, ready for your own endpoints.</p>
+    <div class="command-box hero-command">
       <code><span class="prompt" aria-hidden="true">$</span> npx men-pack init my-api</code>
       <button class="copy-button" type="button" data-copy="npx men-pack init my-api" aria-label="Copy the create command">Copy</button>
     </div>
-    <p class="hero-links"><a class="button" href="./docs/getting-started.html">Read the getting started guide</a> <a class="text-link" href="https://github.com/dhiraj2105/men-pack" target="_blank" rel="noopener noreferrer">View the source on GitHub</a></p>
+    <div class="hero-actions">
+      <a class="button" href="./docs/getting-started.html">Get started</a>
+      <a class="button button-quiet" href="#what-you-get">See what you get</a>
+    </div>
+    <ul class="proof">
+      <li>18 stack combinations</li>
+      <li>Live API docs built in</li>
+      <li>No runtime dependency</li>
+    </ul>
   </div>
 
   <div class="picker" aria-labelledby="picker-title">
     <div class="picker-head">
       <h2 id="picker-title">Pick a stack, see what you get</h2>
+      <span class="picker-hint">Try it</span>
     </div>
     <div class="picker-controls">
       <fieldset>
@@ -35,7 +45,7 @@
     <div class="picker-terminal">
       <div class="picker-command">
         <code><span class="prompt" aria-hidden="true">$</span> <span id="picker-command">npx men-pack init my-api -f express -d mongodb -l typescript</span></code>
-        <button class="copy-button" type="button" id="picker-copy" aria-label="Copy this command">Copy</button>
+        <button class="copy-button" type="button" id="picker-copy" data-copy="npx men-pack init my-api -f express -d mongodb -l typescript" aria-label="Copy this command">Copy</button>
       </div>
       <ul class="file-tree" id="picker-tree" aria-live="polite">
         <li><span>src/app.ts</span><em>Express app, Helmet, CORS, rate limit</em></li>
@@ -49,135 +59,39 @@
         <li><span>tsconfig.json</span><em>Strict TypeScript build to dist/</em></li>
         <li><span>package.json</span><em>dev, build, start, test and lint scripts</em></li>
       </ul>
+      <p class="picker-foot">Then <code>npm run dev</code>: your API answers on <code>localhost:3000</code>, with docs at <code>/docs</code>.</p>
     </div>
   </div>
 </section>
 
-<section class="why" aria-labelledby="why-title">
+<section class="works-with" aria-label="Supported technologies">
+  <p>Works with</p>
+  <ul>
+    <li>Express</li><li>Fastify</li><li>NestJS</li><li>MongoDB</li><li>PostgreSQL</li><li>SQLite</li><li>TypeScript</li><li>JavaScript</li>
+  </ul>
+</section>
+
+<section class="why" id="what-you-get" aria-labelledby="why-title">
   <div class="section-intro">
     <h2 id="why-title">Every backend starts with the same day of setup</h2>
     <p>Before the first real endpoint, someone has to choose libraries, wire them together and remember the details that only matter once the API is live. men-pack does that part the same way every time, and hands you ordinary code you can read and change.</p>
   </div>
-  <div class="table-wrap">
-    <table class="needs-table">
-      <thead><tr><th scope="col">A new API needs</th><th scope="col">men-pack generates</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">An app with routing and JSON parsing</th><td>An Express, Fastify or NestJS app with a 1 MB request body limit</td></tr>
-        <tr><th scope="row">A database connection that fails fast</th><td>Mongoose, <code>pg</code> or <code>better-sqlite3</code>, checked before the server starts listening</td></tr>
-        <tr><th scope="row">Security defaults</th><td>Helmet headers, a CORS allowlist from <code>CORS_ORIGIN</code>, and rate limiting</td></tr>
-        <tr><th scope="row">Configuration for local work</th><td><code>.env.example</code>, plus Docker Compose for MongoDB or PostgreSQL</td></tr>
-        <tr><th scope="row">A clean shutdown</th><td>Closes the HTTP server and the database on <code>SIGINT</code> and <code>SIGTERM</code></td></tr>
-        <tr><th scope="row">Tests from the first commit</th><td><code>node:test</code> suites for <code>/health</code>, the docs and every resource you add</td></tr>
-        <tr><th scope="row">Tooling</th><td>ESLint, a strict TypeScript build and watch mode for development</td></tr>
-        <tr><th scope="row">API documentation</th><td>A live <code>/docs</code> page and an OpenAPI 3.1 description at <code>/openapi.json</code></td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="feature feature-docs" aria-labelledby="docs-title">
-  <div class="feature-copy">
-    <h2 id="docs-title">API docs that keep up with your code</h2>
-    <p>Like FastAPI's <code>/docs</code>, every men-pack API serves a page that lists its routes and lets you send real requests from the browser. Add a route and it appears the next time the server starts. There are no packages to install and nothing to configure.</p>
-    <ul class="checks">
-      <li>Built from the routes your framework already registered</li>
-      <li>Summaries and JSON Schemas with <code>apiDoc()</code>, <code>@ApiDoc()</code> or Fastify's route <code>schema</code></li>
-      <li>Off in production unless you set <code>API_DOCS=true</code></li>
-    </ul>
-    <p><a class="text-link" href="./docs/api-docs.html">How the API docs work</a></p>
-  </div>
-  <div class="docs-preview" aria-label="Preview of the generated /docs page">
-    <div class="preview-bar"><span></span><span></span><span></span><code>localhost:3000/docs</code></div>
-    <div class="preview-body">
-      <p class="preview-title">my-api <small>v1.0.0</small></p>
-      <p class="preview-group">users</p>
-      <div class="preview-op"><b class="m-get">GET</b><code>/api/users</code><span>List users</span></div>
-      <div class="preview-op is-open"><b class="m-post">POST</b><code>/api/users</code><span>Create an item in users</span></div>
-      <div class="preview-panel">
-        <p>Request body (JSON)</p>
-        <pre>{ "name": "Ada" }</pre>
-        <p class="preview-status">POST /api/users → 201 Created in 9 ms</p>
-      </div>
-      <p class="preview-group">health</p>
-      <div class="preview-op"><b class="m-get">GET</b><code>/health</code></div>
-    </div>
-  </div>
-</section>
-
-<section class="feature" aria-labelledby="grow-title">
-  <div class="feature-copy">
-    <h2 id="grow-title">Add endpoints without copying files around</h2>
-    <p><code>men-pack generate</code> writes a resource with <code>GET</code> and <code>POST</code> routes, a test and its API docs description, then registers it in your app. It never overwrites a file, and if anything fails it removes what it created.</p>
-    <p><a class="text-link" href="./docs/resource-generation.html">Resource generation</a></p>
-  </div>
-  <figure class="code-block code-terminal">
-    <figcaption><span>Terminal</span><button class="copy-button" type="button" data-copy="npx men-pack generate users" aria-label="Copy the generate command">Copy</button></figcaption>
-    <pre><code><span class="line line-command">npx men-pack generate users</span>
-<span class="out">Created resource "users" with endpoint /api/users.</span>
-<span class="out">  src/resources/users.routes.ts</span>
-<span class="out">  test/users.test.ts</span>
-<span class="out">  src/app.ts</span></code></pre>
-  </figure>
-</section>
-
-<section class="feature" aria-labelledby="existing-title">
-  <div class="feature-copy">
-    <h2 id="existing-title">Already have an API? Add the docs to it</h2>
-    <p><code>men-pack docs</code> adds the same live API docs to an existing Express, Fastify or NestJS project, including one men-pack didn't create. It writes one dependency-free file and tells you the two lines to add. In projects men-pack created, it registers the docs for you.</p>
-    <p><a class="text-link" href="./docs/api-docs.html#get-the-docs">Add docs to an existing project</a></p>
-  </div>
-  <figure class="code-block code-terminal">
-    <figcaption><span>Terminal</span><button class="copy-button" type="button" data-copy="npx men-pack docs" aria-label="Copy the docs command">Copy</button></figcaption>
-    <pre><code><span class="line line-command">npx men-pack docs</span>
-<span class="out">Added interactive API docs (express + javascript).</span>
-<span class="out">  src/api-docs.js</span>
-<span class="out"></span>
-<span class="out">Register them in your app:</span>
-<span class="out">  - Import it: const { mountApiDocs } = require("./api-docs");</span>
-<span class="out">  - Call mountApiDocs(app) after your middleware (such as express.json())</span>
-<span class="out">    and before any catch-all 404 handler.</span></code></pre>
-  </figure>
-</section>
-
-<section class="feature" aria-labelledby="agents-title">
-  <div class="feature-copy">
-    <h2 id="agents-title">Scriptable for CI and AI agents</h2>
-    <p>Pass the stack as flags and add <code>--json</code>: men-pack never prompts, writes one JSON result to stdout, and reports errors as JSON on stderr with a non-zero exit code. A JSON Schema describes every result.</p>
-    <p><a class="text-link" href="./docs/ai-agents.html">AI and automation</a></p>
-  </div>
-  <div class="stack-blocks">
-    <figure class="code-block code-terminal">
-      <figcaption><span>Terminal</span><button class="copy-button" type="button" data-copy="npx men-pack init agent-api -f express -d sqlite -l typescript --json" aria-label="Copy the JSON command">Copy</button></figcaption>
-      <pre><code><span class="line line-command">npx men-pack init agent-api -f express -d sqlite -l typescript --json</span></code></pre>
-    </figure>
-    <figure class="code-block code-output">
-      <figcaption><span>Output</span><button class="copy-button" type="button" data-copy-code aria-label="Copy the output">Copy</button></figcaption>
-      <pre><code>{
-  <span class="tok-key">"ok"</span>: <span class="tok-number">true</span>,
-  <span class="tok-key">"command"</span>: <span class="tok-string">"init"</span>,
-  <span class="tok-key">"framework"</span>: <span class="tok-string">"express"</span>,
-  <span class="tok-key">"database"</span>: <span class="tok-string">"sqlite"</span>,
-  <span class="tok-key">"language"</span>: <span class="tok-string">"typescript"</span>,
-  <span class="tok-key">"projectPath"</span>: <span class="tok-string">"/work/agent-api"</span>,
-  <span class="tok-key">"files"</span>: [<span class="tok-string">"package.json"</span>, <span class="tok-string">"src/app.ts"</span>, …]
-}</code></pre>
-    </figure>
-  </div>
-</section>
-
-<section class="ownership" aria-labelledby="own-title">
-  <h2 id="own-title">It's your code from the first line</h2>
-  <dl>
-    <div><dt>No runtime dependency</dt><dd>men-pack runs once. Your API depends on its framework and database driver, not on men-pack.</dd></div>
-    <div><dt>Plain framework code</dt><dd>The generated files use each framework's own APIs, so its documentation applies directly.</dd></div>
-    <div><dt>Nothing is overwritten</dt><dd>Every command refuses to replace an existing file or project.</dd></div>
-  </dl>
+  <ol class="checklist" id="checklist">
+    <li><div><h3>An app with routing and JSON parsing</h3><p>An Express, Fastify or NestJS app with a 1 MB request body limit and a <code>/health</code> endpoint</p></div></li>
+    <li><div><h3>A database connection that fails fast</h3><p>Mongoose, <code>pg</code> or <code>better-sqlite3</code>, checked before the server starts listening</p></div></li>
+    <li><div><h3>Security defaults</h3><p>Helmet headers, a CORS allowlist from <code>CORS_ORIGIN</code>, and rate limiting</p></div></li>
+    <li><div><h3>Configuration for local work</h3><p><code>.env.example</code>, plus Docker Compose for MongoDB or PostgreSQL</p></div></li>
+    <li><div><h3>A clean shutdown</h3><p>Closes the HTTP server and the database on <code>SIGINT</code> and <code>SIGTERM</code></p></div></li>
+    <li><div><h3>Tests from the first commit</h3><p><code>node:test</code> suites for <code>/health</code>, the docs and every resource you add</p></div></li>
+    <li><div><h3>Tooling</h3><p>ESLint, a strict TypeScript build and watch mode for development</p></div></li>
+    <li><div><h3>API documentation</h3><p>A live <code>/docs</code> page and an OpenAPI 3.1 description at <code>/openapi.json</code></p></div></li>
+  </ol>
 </section>
 
 <section class="quickstart" aria-labelledby="start-title">
   <div class="section-intro">
-    <h2 id="start-title">From an empty folder to a running API</h2>
-    <p>You need Node.js 22.13 or newer. Docker is only needed for MongoDB and PostgreSQL.</p>
+    <h2 id="start-title">How it works</h2>
+    <p>Three commands take you from an empty folder to a running API. You need Node.js 22.13 or newer; Docker only for MongoDB or PostgreSQL.</p>
   </div>
   <ol class="steps">
     <li>
@@ -196,6 +110,157 @@
       <p>Your API is at <code>localhost:3000</code>. Open <code>localhost:3000/docs</code> to try it.</p>
     </li>
   </ol>
+</section>
+
+<section class="feature feature-docs" aria-labelledby="docs-title">
+  <div class="feature-copy">
+    <h2 id="docs-title">API docs that keep up with your code</h2>
+    <p>Like FastAPI's <code>/docs</code>, every men-pack API serves a page that lists its routes and lets you send real requests from the browser. Add a route and it appears the next time the server starts. There are no packages to install and nothing to configure.</p>
+    <ul class="checks">
+      <li>Built from the routes your framework already registered</li>
+      <li>Summaries and JSON Schemas with <code>apiDoc()</code>, <code>@ApiDoc()</code> or Fastify's route <code>schema</code></li>
+      <li>Off in production unless you set <code>API_DOCS=true</code></li>
+    </ul>
+    <p><a class="text-link" href="./docs/api-docs.html">How the API docs work</a></p>
+  </div>
+  <div class="docs-preview" aria-label="Interactive preview of the generated /docs page">
+    <div class="preview-bar"><span></span><span></span><span></span><code>localhost:3000/docs</code></div>
+    <div class="preview-body">
+      <p class="preview-title">my-api <small>v1.0.0</small><em>Try it: responses are simulated</em></p>
+      <p class="preview-group">users</p>
+      <div class="op" data-op="list">
+        <button class="op-row" type="button" aria-expanded="false"><b class="m-get">GET</b><code>/api/users</code><span>List users</span></button>
+        <div class="op-panel" hidden><button class="send" type="button">Send request</button><div class="op-result" aria-live="polite"></div></div>
+      </div>
+      <div class="op" data-op="create">
+        <button class="op-row" type="button" aria-expanded="true"><b class="m-post">POST</b><code>/api/users</code><span>Create an item in users</span></button>
+        <div class="op-panel">
+          <label for="demo-body">Request body (JSON)</label>
+          <textarea id="demo-body" rows="2" spellcheck="false">{ "name": "Ada" }</textarea>
+          <button class="send" type="button">Send request</button>
+          <div class="op-result" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="preview-group">health</p>
+      <div class="op" data-op="health">
+        <button class="op-row" type="button" aria-expanded="false"><b class="m-get">GET</b><code>/health</code></button>
+        <div class="op-panel" hidden><button class="send" type="button">Send request</button><div class="op-result" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="after" aria-labelledby="after-title">
+  <div class="section-intro">
+    <h2 id="after-title">It keeps helping after day one</h2>
+    <p>Add endpoints, document an API men-pack didn't create, or drive it from scripts and AI agents.</p>
+  </div>
+  <div class="tab-list" role="tablist" aria-label="men-pack commands">
+    <button role="tab" id="tab-generate" aria-controls="panel-generate" aria-selected="true" type="button"><code>generate</code> Add endpoints</button>
+    <button role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1" type="button"><code>docs</code> Document any API</button>
+    <button role="tab" id="tab-json" aria-controls="panel-json" aria-selected="false" tabindex="-1" type="button"><code>--json</code> Script it</button>
+    <span class="tab-indicator" aria-hidden="true"></span>
+  </div>
+  <div class="tab-panel" role="tabpanel" id="panel-generate" aria-labelledby="tab-generate" tabindex="0">
+    <div class="feature-copy">
+      <h3>Add endpoints without copying files around</h3>
+      <p><code>men-pack generate</code> writes a resource with <code>GET</code> and <code>POST</code> routes, a test and its API docs description, then registers it in your app. It never overwrites a file, and if anything fails it removes what it created.</p>
+      <p><a class="text-link" href="./docs/resource-generation.html">Resource generation</a></p>
+    </div>
+    <figure class="code-block code-terminal">
+      <figcaption><span>Terminal</span><button class="copy-button" type="button" data-copy="npx men-pack generate users" aria-label="Copy the generate command">Copy</button></figcaption>
+      <pre><code><span class="line line-command">npx men-pack generate users</span>
+<span class="out">Created resource "users" with endpoint /api/users.</span>
+<span class="out">  src/resources/users.routes.ts</span>
+<span class="out">  test/users.test.ts</span>
+<span class="out">  src/app.ts</span></code></pre>
+    </figure>
+  </div>
+  <div class="tab-panel" role="tabpanel" id="panel-docs" aria-labelledby="tab-docs" tabindex="0" hidden>
+    <div class="feature-copy">
+      <h3>Already have an API? Add the docs to it</h3>
+      <p><code>men-pack docs</code> adds the same live API docs to an existing Express, Fastify or NestJS project, including one men-pack didn't create. It writes one dependency-free file and tells you the two lines to add. In projects men-pack created, it registers the docs for you.</p>
+      <p><a class="text-link" href="./docs/api-docs.html#get-the-docs">Add docs to an existing project</a></p>
+    </div>
+    <figure class="code-block code-terminal">
+      <figcaption><span>Terminal</span><button class="copy-button" type="button" data-copy="npx men-pack docs" aria-label="Copy the docs command">Copy</button></figcaption>
+      <pre><code><span class="line line-command">npx men-pack docs</span>
+<span class="out">Added interactive API docs (express + javascript).</span>
+<span class="out">  src/api-docs.js</span>
+<span class="out"></span>
+<span class="out">Register them in your app:</span>
+<span class="out">  - Import it: const { mountApiDocs } = require("./api-docs");</span>
+<span class="out">  - Call mountApiDocs(app) after your middleware</span>
+<span class="out">    and before any catch-all 404 handler.</span></code></pre>
+    </figure>
+  </div>
+  <div class="tab-panel" role="tabpanel" id="panel-json" aria-labelledby="tab-json" tabindex="0" hidden>
+    <div class="feature-copy">
+      <h3>Scriptable for CI and AI agents</h3>
+      <p>Pass the stack as flags and add <code>--json</code>: men-pack never prompts, writes one JSON result to stdout, and reports errors as JSON on stderr with a non-zero exit code. A JSON Schema describes every result.</p>
+      <p><a class="text-link" href="./docs/ai-agents.html">AI and automation</a></p>
+    </div>
+    <figure class="code-block code-terminal">
+      <figcaption><span>Terminal</span><button class="copy-button" type="button" data-copy="npx men-pack init agent-api -f express -d sqlite -l typescript --json" aria-label="Copy the JSON command">Copy</button></figcaption>
+      <pre><code><span class="line line-command">npx men-pack init agent-api -f express -d sqlite -l typescript --json</span>
+<span class="out">{</span>
+<span class="out">  <span class="tok-key">"ok"</span>: <span class="tok-number">true</span>,</span>
+<span class="out">  <span class="tok-key">"command"</span>: <span class="tok-string">"init"</span>,</span>
+<span class="out">  <span class="tok-key">"framework"</span>: <span class="tok-string">"express"</span>,</span>
+<span class="out">  <span class="tok-key">"projectPath"</span>: <span class="tok-string">"/work/agent-api"</span>,</span>
+<span class="out">  <span class="tok-key">"files"</span>: [<span class="tok-string">"package.json"</span>, <span class="tok-string">"src/app.ts"</span>, …]</span>
+<span class="out">}</span></code></pre>
+    </figure>
+  </div>
+</section>
+
+<section class="ownership" aria-labelledby="own-title">
+  <h2 id="own-title">It's your code from the first line</h2>
+  <dl>
+    <div><dt>No runtime dependency</dt><dd>men-pack runs once. Your API depends on its framework and database driver, not on men-pack.</dd></div>
+    <div><dt>Plain framework code</dt><dd>The generated files use each framework's own APIs, so its documentation applies directly.</dd></div>
+    <div><dt>Nothing is overwritten</dt><dd>Every command refuses to replace an existing file or project.</dd></div>
+  </dl>
+</section>
+
+<section class="faq" aria-labelledby="faq-title">
+  <div class="section-intro">
+    <h2 id="faq-title">Questions, answered</h2>
+  </div>
+  <div class="faq-list">
+    <details>
+      <summary><span>Is men-pack a framework?</span></summary>
+      <div><p>No. It's a command-line tool that writes a project for the framework you choose: Express, Fastify or NestJS. After it runs, you work with that framework directly, and men-pack isn't part of your API.</p></div>
+    </details>
+    <details>
+      <summary><span>Do I need to install anything first?</span></summary>
+      <div><p>Only Node.js 22.13 or newer. <code>npx men-pack</code> runs without a global install. Docker is needed only if you choose MongoDB or PostgreSQL, to run the local database.</p></div>
+    </details>
+    <details>
+      <summary><span>Can I use it with a project I already have?</span></summary>
+      <div><p>Yes, for the API docs. <code>men-pack docs</code> adds live <code>/docs</code> and <code>/openapi.json</code> to any Express, Fastify or NestJS project. <code>men-pack generate</code> works in projects men-pack created.</p></div>
+    </details>
+    <details>
+      <summary><span>Is the <code>/docs</code> page safe in production?</span></summary>
+      <div><p>It's off when <code>NODE_ENV=production</code>. You can turn it on with <code>API_DOCS=true</code>; since the page can send requests, do that only behind authentication or on an internal network.</p></div>
+    </details>
+    <details>
+      <summary><span>Does it save data to my database?</span></summary>
+      <div><p>The generated route handlers are starting points: they return example data until you connect them to your models. The database connection itself is set up and checked at startup.</p></div>
+    </details>
+    <details>
+      <summary><span>Can AI coding agents use it?</span></summary>
+      <div><p>Yes. With flags and <code>--json</code>, men-pack never prompts and returns machine-readable results described by a JSON Schema. See <a href="./docs/ai-agents.html">AI and automation</a>.</p></div>
+    </details>
+  </div>
+</section>
+
+<section class="cta" aria-labelledby="cta-title">
+  <h2 id="cta-title">Your next API is one command away</h2>
+  <div class="command-box">
+    <code><span class="prompt" aria-hidden="true">$</span> npx men-pack init my-api</code>
+    <button class="copy-button" type="button" data-copy="npx men-pack init my-api" aria-label="Copy the create command">Copy</button>
+  </div>
   <p class="downloads" id="npm-downloads"><strong id="npm-download-count" aria-live="polite">…</strong> all-time npm downloads <span id="npm-download-updated"></span> <a href="https://npm-stat.com/charts.html?package=men-pack" target="_blank" rel="noopener noreferrer">Download history</a></p>
 </section>
 
