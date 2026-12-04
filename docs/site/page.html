@@ -30,11 +30,13 @@
         } catch {
           document.documentElement.dataset.theme = "light";
         }
+        document.documentElement.classList.add("js");
       })();
     </script>
   </head>
   <body class="{{BODY_CLASS}}">
     <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="progress" id="progress" aria-hidden="true"></div>
     <header class="topbar">
       <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -52,8 +54,8 @@
       <div class="topbar-actions">
         <label class="search-box" for="docs-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-          <input id="docs-search" type="search" placeholder="Search docs" autocomplete="off" aria-label="Search documentation">
-          <kbd>/</kbd>
+          <input id="docs-search" type="search" placeholder="Search docs" autocomplete="off" aria-label="Search documentation" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+          <kbd aria-hidden="true">/</kbd>
         </label>
         <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle color theme">
           <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -63,16 +65,23 @@
           <svg class="filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.7.08-.69.08-.69 1.12.08 1.7 1.15 1.7 1.15.99 1.69 2.59 1.2 3.22.92.1-.72.39-1.2.7-1.48-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.43 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.15 1.77 1.15 2.99 0 4.3-2.61 5.25-5.1 5.52.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
         </a>
       </div>
-      <div class="search-results" id="search-results" hidden></div>
+      <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
     </header>
 
     <div class="layout">
       <aside class="sidebar" id="sidebar" aria-label="Documentation">
+        <div class="sidebar-head">
+          <span>Documentation</span>
+          <button class="icon-button" id="menu-close" type="button" aria-label="Close navigation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
         <nav class="side-nav">
           {{NAV}}
         </nav>
       </aside>
       <main class="content" id="main-content">
+        {{TOC_MOBILE}}
         <article class="{{ARTICLE_CLASS}}">
           {{CONTENT}}
         </article>
@@ -82,9 +91,32 @@
     </div>
 
     <footer class="site-footer">
-      <p>men-pack<span class="version-pill"> v{{VERSION}}</span> is open source under the ISC license.</p>
-      <p><a href="https://www.npmjs.com/package/men-pack" target="_blank" rel="noopener noreferrer">npm</a> <a href="https://github.com/dhiraj2105/men-pack" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="https://github.com/dhiraj2105/men-pack/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></p>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="{{ASSET_PREFIX}}index.html">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 21V11l7 5 7-5v10"/></svg>
+            <span>men-pack</span>
+          </a>
+          <p>Node.js APIs with the setup already done. Open source under the ISC license.<span class="version-pill"> v{{VERSION}}</span></p>
+        </div>
+        <nav aria-label="Learn">
+          <p>Learn</p>
+          <a href="{{ASSET_PREFIX}}docs/getting-started.html">Getting started</a>
+          <a href="{{ASSET_PREFIX}}docs/cli-reference.html">CLI reference</a>
+          <a href="{{ASSET_PREFIX}}docs/api-docs.html">Interactive API docs</a>
+        </nav>
+        <nav aria-label="Project">
+          <p>Project</p>
+          <a href="https://www.npmjs.com/package/men-pack" target="_blank" rel="noopener noreferrer">npm</a>
+          <a href="https://github.com/dhiraj2105/men-pack" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/dhiraj2105/men-pack/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+        </nav>
+      </div>
     </footer>
+    <button class="to-top" id="to-top" type="button" aria-label="Back to top" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+    </button>
+    <div class="visually-hidden" id="announcer" aria-live="polite"></div>
     <div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
     <script src="{{ASSET_PREFIX}}assets/site.js" defer></script>
   </body>
