@@ -163,13 +163,25 @@ const tocMarkup = (headings) =>
         .map((heading) => `<a href="#${heading.id}">${heading.html}</a>`)
         .join("")}</nav>`;
 
+const tocMobileMarkup = (headings) =>
+  headings.length < 2
+    ? ""
+    : `<details class="toc-mobile"><summary>On this page</summary><nav aria-label="On this page">${headings
+        .map((heading) => `<a href="#${heading.id}">${heading.html}</a>`)
+        .join("")}</nav></details>`;
+
+const editUrl = (page) =>
+  `https://github.com/dhiraj2105/men-pack/edit/main/${path.posix.normalize(`docs/${page.source}`)}`;
+
 const pagerMarkup = (page) => {
   const index = docPages.indexOf(page);
   const link = (target, direction) =>
     target
       ? `<a class="pager-link pager-${direction}" href="./${target.route}"><small>${direction === "prev" ? "Previous" : "Next"}</small><span>${escapeHtml(target.title)}</span></a>`
       : "<span></span>";
-  return index < 0 ? "" : `<nav class="pager" aria-label="Previous and next pages">${link(docPages[index - 1], "prev")}${link(docPages[index + 1], "next")}</nav>`;
+  return index < 0
+    ? ""
+    : `<p class="edit-link"><a href="${editUrl(page)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub</a></p><nav class="pager" aria-label="Previous and next pages">${link(docPages[index - 1], "prev")}${link(docPages[index + 1], "next")}</nav>`;
 };
 
 const renderPage = ({ page, description, content, headings, assetPrefix }) => {
@@ -186,6 +198,7 @@ const renderPage = ({ page, description, content, headings, assetPrefix }) => {
     ARTICLE_CLASS: isHome ? "home" : "prose",
     NAV: navMarkup(page, assetPrefix),
     TOC: isHome ? "" : tocMarkup(headings),
+    TOC_MOBILE: isHome ? "" : tocMobileMarkup(headings),
     PAGER: isHome ? "" : pagerMarkup(page),
     CONTENT: content,
   };
