@@ -42,7 +42,10 @@
     "node",
     "dhiraj kumar"
   ],
-  "author": "Dhiraj Kumar",
+  "author": {
+    "name": "Dhiraj Kumar",
+    "url": "https://dhirajkumar.co.in/"
+  },
   "license": "ISC",
   "description": "Scaffold production-ready Node.js APIs with Express, Fastify, or NestJS",
   "engines": {
