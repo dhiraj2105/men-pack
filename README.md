@@ -122,3 +122,7 @@ Issues and pull requests are welcome. Before opening a pull request, run the dev
 
 - GitHub: [dhiraj2105/men-pack](https://github.com/dhiraj2105/men-pack)
 - npm: [men-pack](https://www.npmjs.com/package/men-pack)
+
+## Author
+
+men-pack is built and maintained by [Dhiraj Kumar](https://dhirajkumar.co.in/).
