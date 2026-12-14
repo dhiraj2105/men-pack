@@ -47,6 +47,8 @@ test("builds a complete responsive documentation website with working local link
   assert.ok(home.includes(`> v${packageVersion}</span>`));
   assert.match(home, /id="npm-download-count"/);
   assert.match(home, /all-time npm downloads/);
+  assert.match(home, /<a href="https:\/\/dhirajkumar\.co\.in\/" rel="author" target="_blank">Dhiraj Kumar<\/a>/, "the author credit is a followed link");
+  assert.match(home, /"author": \{\s*"@type": "Person",\s*"name": "Dhiraj Kumar",\s*"url": "https:\/\/dhirajkumar\.co\.in\/"/);
 
   const stylesheet = fs.readFileSync(path.join(site, "assets/site.css"), "utf8");
   assert.match(stylesheet, /max-width: 540px/);
